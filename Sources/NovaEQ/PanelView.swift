@@ -93,7 +93,9 @@ struct PanelView: View {
     private var actions: some View {
         HStack {
             Group {
-                if let sel = state.selected {
+                if let preset = state.basePreset {
+                    Text("Base preset: \(basePresetName(preset))")
+                } else if let sel = state.selected {
                     Text(state.isModified ? String(localized: "\(sel.displayName) (modified)") : sel.displayName)
                 } else {
                     Text("Unsaved")
@@ -102,6 +104,16 @@ struct PanelView: View {
             .font(.subheadline.weight(.medium))
             .lineLimit(1)
             Spacer()
+            Menu {
+                ForEach(NovaSettings.basePresetNames.indices, id: \.self) { i in
+                    Button(basePresetName(i)) { state.selectBasePreset(i) }
+                }
+            } label: {
+                Image(systemName: "dial.medium")
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help(Text("Base presets"))
             Button("Reset", action: state.resetBands)
             if let sel = state.selected, !sel.builtIn, state.isModified {
                 Button("Update", action: state.overwriteSelected)
@@ -127,6 +139,12 @@ struct PanelView: View {
         .controlSize(.small)
     }
 
+    private func basePresetName(_ index: Int) -> String {
+        NovaSettings.basePresetNames.indices.contains(index)
+            ? String(localized: String.LocalizationValue(NovaSettings.basePresetNames[index]))
+            : "#\(index)"
+    }
+
     private func save() {
         state.saveAsNew(name: newName)
         showingSave = false
@@ -139,7 +157,7 @@ struct PanelView: View {
                 VStack(spacing: 1) {
                     ForEach(state.allProfiles) { profile in
                         ProfileRow(profile: profile,
-                                   isSelected: profile.id == state.selectedID,
+                                   isSelected: state.basePreset == nil && profile.id == state.selectedID,
                                    onSelect: { state.select(profile) },
                                    onRename: { renaming = profile; renameText = profile.name },
                                    onDelete: { state.delete(profile) })

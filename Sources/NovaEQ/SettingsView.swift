@@ -35,6 +35,12 @@ struct SettingsView: View {
                 }
 
                 section("Audio") {
+                    row("Base volume") {
+                        Text(s.volumePercent.map { "\($0)%" } ?? "–").monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    row("Surround") {
+                        Text(s.surround == true ? "On" : "Off").foregroundStyle(.secondary)
+                    }
                     row("High gain", help: "More maximum volume; may add hiss and distortion") {
                         Toggle("", isOn: binding(s.highGain ?? false) { on in
                             state.set(.highGain, on ? 2 : 1) { $0.highGain = on }
@@ -54,6 +60,17 @@ struct SettingsView: View {
                     }
                     timerRow("Auto power off", value: s.autoOffMinutes) { m in
                         state.set(.autoOff, Int(NovaSettings.timerEnum(forMinutes: m))) { $0.autoOffMinutes = m }
+                    }
+                    row("Bluetooth") {
+                        Text(bluetoothLabel).foregroundStyle(.secondary)
+                    }
+                    row("Bluetooth calls", help: "How the headset handles audio during Bluetooth calls") {
+                        Picker("", selection: binding(s.bluetoothCall ?? 0) { v in
+                            state.set(.bluetoothCall, v) { $0.bluetoothCall = v }
+                        }) {
+                            Text("Off").tag(0); Text("On").tag(1); Text("Auto").tag(2)
+                        }
+                        .pickerStyle(.segmented).labelsHidden()
                     }
                     row("Bluetooth at power on", help: "Turns on the headset Bluetooth when you power it on") {
                         Toggle("", isOn: binding(s.bluetoothOnStartup ?? false) { on in
@@ -99,6 +116,18 @@ struct SettingsView: View {
         }
         .padding(.vertical, 8)
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.05)))
+    }
+
+    private var bluetoothLabel: String {
+        switch s.bluetooth {
+        case .off?: return String(localized: "Off")
+        case .pairing?: return String(localized: "Pairing")
+        case .connected?: return String(localized: "Connected")
+        case .notConnected?: return String(localized: "Not connected")
+        case .busy?: return String(localized: "In use")
+        case .error?: return String(localized: "Error")
+        case nil: return "–"
+        }
     }
 
     private var noiseLabel: String {

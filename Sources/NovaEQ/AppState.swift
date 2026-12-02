@@ -11,6 +11,10 @@ final class AppState: ObservableObject {
     }
     @Published private(set) var connected = false
     @Published private(set) var settings = NovaSettings()
+    /// A preset stored in the base (0-3, or a game preset chosen on the knob) instead of our custom EQ
+    @Published private(set) var basePreset: Int? = UserDefaults.standard.object(forKey: "basePreset") as? Int {
+        didSet { UserDefaults.standard.set(basePreset, forKey: "basePreset") }
+    }
     @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     private let device = NovaDevice()
@@ -40,13 +44,17 @@ final class AppState: ObservableObject {
 
         // batteria, ANC e stato cuffia non arrivano sempre come notifica: li rileggo ogni 30 s
         pollTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
-            Task { @MainActor in _ = self?.device.send(.readWireless) }
+            Task { @MainActor in
+                self?.device.send(.readWireless)
+                self?.device.send(.readAudio) // volume follows the base knob
+            }
         }
     }
 
     // MARK: - Profili EQ
 
     func select(_ profile: EQProfile) {
+        basePreset = nil
         selectedID = profile.id
         applyTask?.cancel()
         bands = profile.bands
@@ -102,6 +110,13 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Uses one of the presets stored in the base instead of the custom EQ
+    func selectBasePreset(_ index: Int) {
+        applyTask?.cancel()
+        basePreset = index
+        set(.eqPreset, index) { $0.eqPreset = index }
+    }
+
     /// ANC / trasparenza / off: è uno stato della cuffia, non serve salvarlo in flash
     func setNoiseMode(_ mode: NovaSettings.NoiseMode) {
         set(.noiseMode, mode.rawValue, persist: false) { $0.noiseMode = mode }
@@ -123,7 +138,11 @@ final class AppState: ObservableObject {
     private func handleConnection(_ isConnected: Bool) {
         connected = isConnected
         if isConnected {
-            applyNow(persist: false)
+            if let basePreset {
+                device.set(.eqPreset, UInt8(clamping: basePreset), persist: false)
+            } else {
+                applyNow(persist: false)
+            }
             device.requestAllSettings()
         } else {
             settings = NovaSettings()
@@ -133,12 +152,17 @@ final class AppState: ObservableObject {
     private func handle(_ report: [UInt8]) {
         guard report.count > 1 else { return }
         settings.apply(report: report)
+        // preset changed from the base knob (or our own write echoed back)
+        if report[1] == NovaDevice.Command.eqPreset.rawValue, report.count > 2 {
+            basePreset = Int(report[2]) == NovaSettings.customPreset ? nil : Int(report[2])
+        }
         // cuffia accesa/spenta o riconnessa: rileggo tutto
         if report[1] == NovaDevice.Command.connectionChanged.rawValue { device.requestAllSettings() }
     }
 
     /// Trascinando i cursori invia l'EQ con un piccolo debounce, senza scrivere in memoria flash
     private func scheduleApply() {
+        basePreset = nil // moving a slider means "use my custom EQ"
         applyTask?.cancel()
         applyTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(80))
