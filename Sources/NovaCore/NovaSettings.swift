@@ -1,0 +1,105 @@
+import Foundation
+
+/// Stato della base/cuffia ricostruito dai report HID (letture e notifiche spontanee).
+public struct NovaSettings: Equatable, CustomStringConvertible {
+    public enum NoiseMode: Int { case off = 0, transparency = 1, anc = 2 }
+    public enum BatteryStatus: Int { case disconnected = 1, charging = 2, charged = 4, discharging = 8 }
+
+    // Audio / microfono
+    public var sidetone: Int?            // 0-3
+    public var micVolume: Int?           // 1-10 (0 = muto)
+    public var highGain: Bool?
+    // Base / display
+    public var oledBrightness: Int?      // 1-10
+    public var dimTimerMinutes: Int?     // 0 = mai
+    public var simpleHomeScreen: Bool?
+    // Cuffia
+    public var micLEDBrightness: Int?    // 1-10
+    public var autoOffMinutes: Int?      // 0 = mai
+    public var rangeMode: Bool?          // false = Speed, true = Range
+    // Bluetooth
+    public var bluetoothOnStartup: Bool?
+    public var bluetoothCall: Int?       // 0 off, 1 on, 2 auto
+    // Solo lettura
+    public var noiseMode: NoiseMode?
+    public var transparencyLevel: Int?   // 1-10
+    public var micMuted: Bool?
+    public var headsetBattery: Int?      // %
+    public var spareBattery: Int?        // % batteria di scorta nella base
+    public var headsetStatus: BatteryStatus?
+    public var headsetConnected: Bool?
+
+    public init() {}
+
+    /// Valori dei timer accettati dalla base (indice = valore firmware)
+    public static let timerMinutes = [0, 1, 5, 10, 15, 30, 60]
+
+    public static func timerEnum(forMinutes m: Int) -> UInt8 {
+        UInt8(timerMinutes.firstIndex(of: m) ?? 0)
+    }
+
+    private static func minutes(_ e: UInt8) -> Int? {
+        Int(e) < timerMinutes.count ? timerMinutes[Int(e)] : nil
+    }
+
+    private static func percent(_ level: UInt8) -> Int { Int((Double(min(level, 8)) / 8 * 100).rounded()) }
+
+    public mutating func apply(report r: [UInt8]) {
+        guard r.count >= 3, r[0] == 0x06 else { return }
+        func b(_ i: Int) -> UInt8? { i < r.count ? r[i] : nil }
+
+        switch r[1] {
+        case 0x20 where r.count >= 19: // impostazioni audio
+            highGain = r[4] == 2
+            micVolume = Int(r[17])
+            sidetone = Int(r[18])
+        case 0x80 where r.count >= 6: // display
+            dimTimerMinutes = Self.minutes(r[2])
+            oledBrightness = Int(r[3])
+            simpleHomeScreen = r[5] == 1
+        case 0xB0 where r.count >= 16: // wireless / cuffia
+            bluetoothOnStartup = r[2] == 1
+            bluetoothCall = Int(r[3])
+            headsetBattery = Self.percent(r[6])
+            spareBattery = Self.percent(r[7])
+            transparencyLevel = Int(r[8])
+            micMuted = r[9] == 1
+            noiseMode = NoiseMode(rawValue: Int(r[10]))
+            micLEDBrightness = Int(r[11])
+            autoOffMinutes = Self.minutes(r[12])
+            rangeMode = r[13] == 1
+            headsetConnected = r[14] == 8
+            headsetStatus = BatteryStatus(rawValue: Int(r[15]))
+        // notifiche spontanee (cambi dalla manopola o conferme)
+        case 0x27: highGain = b(2) == 2
+        case 0x37: micVolume = b(2).map(Int.init)
+        case 0x39: sidetone = b(2).map(Int.init)
+        case 0x83: dimTimerMinutes = b(2).flatMap(Self.minutes)
+        case 0x85: oledBrightness = b(2).map(Int.init)
+        case 0x89: simpleHomeScreen = b(2) == 1
+        case 0xB2: bluetoothOnStartup = b(2) == 1
+        case 0xB3: bluetoothCall = b(2).map(Int.init)
+        case 0xBF: micLEDBrightness = b(2).map(Int.init)
+        case 0xC1: autoOffMinutes = b(2).flatMap(Self.minutes)
+        case 0xC3: rangeMode = b(2) == 1
+        case 0xBD: noiseMode = b(2).flatMap { NoiseMode(rawValue: Int($0)) }
+        case 0xB9: transparencyLevel = b(2).map(Int.init)
+        case 0xB7 where r.count >= 4:
+            headsetBattery = Self.percent(r[2])
+            spareBattery = Self.percent(r[3])
+        default: break
+        }
+    }
+
+    public var description: String {
+        func s<T>(_ v: T?) -> String { v.map { "\($0)" } ?? "?" }
+        return """
+        cuffia: \(s(headsetConnected.map { $0 ? "collegata" : "non collegata" })), batteria \(s(headsetBattery))% (\(s(headsetStatus))), scorta \(s(spareBattery))%
+        rumore: \(s(noiseMode)), trasparenza \(s(transparencyLevel))/10, mic muto \(s(micMuted))
+        sidetone \(s(sidetone))/3, volume mic \(s(micVolume))/10, guadagno alto \(s(highGain))
+        display: luminosità \(s(oledBrightness))/10, oscuramento \(s(dimTimerMinutes)) min, home semplice \(s(simpleHomeScreen))
+        LED mic \(s(micLEDBrightness))/10, spegnimento auto \(s(autoOffMinutes)) min, modalità \(s(rangeMode.map { $0 ? "Range" : "Speed" }))
+        bluetooth: all'avvio \(s(bluetoothOnStartup)), chiamate \(s(bluetoothCall))
+        """
+    }
+}
