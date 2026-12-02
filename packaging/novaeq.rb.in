@@ -7,7 +7,7 @@ cask "novaeq" do
   desc "Menu bar equalizer and settings for the Arctis Nova Pro Wireless headset"
   homepage "https://github.com/alessandroros/NovaEQ"
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "NovaEQ.app"
 
