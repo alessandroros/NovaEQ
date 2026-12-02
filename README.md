@@ -2,16 +2,26 @@
   <img src="Resources/icon-1024.png" width="128" alt="NovaEQ icon">
 </p>
 
-<h1 align="center">NovaEQ</h1>
+<h1 align="center">NovaEQ — Arctis Nova Pro Wireless equalizer for Mac</h1>
 
 <p align="center">
-  A tiny macOS menu bar app for the <b>SteelSeries Arctis Nova Pro Wireless</b>:<br>
-  custom equalizer profiles, ANC/transparency and headset settings — the parts of SteelSeries GG that never made it to the Mac.
+  A free, open source macOS menu bar app for the <b>SteelSeries Arctis Nova Pro Wireless</b>:<br>
+  custom <b>EQ profiles</b>, <b>ANC / transparency</b>, sidetone, mic and base station settings —
+  the parts of SteelSeries GG / Sonar that never made it to the Mac.
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build</a> · <a href="#italiano">Italiano</a>
+  <a href="https://alessandroros.github.io/NovaEQ/">Website</a> · <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build</a> · <a href="#italiano">Italiano</a>
 </p>
+
+<p align="center">
+  <img src="docs/images/overview.png" width="360" alt="NovaEQ overview: battery, noise control, 10-band equalizer and EQ profiles for the Arctis Nova Pro Wireless on macOS">
+  <img src="docs/images/settings.png" width="360" alt="NovaEQ settings: sidetone, mic volume, wireless mode, Bluetooth and base station display">
+</p>
+
+> **Looking for the Arctis Nova Pro equalizer on macOS?** SteelSeries GG on Mac has no custom EQ
+> for the Nova Pro Wireless. NovaEQ talks to the base station directly over USB, so your EQ works
+> in every app (music, Spotify, Apple Music, YouTube, games) with no virtual audio device.
 
 ---
 
@@ -55,9 +65,8 @@ Download `NovaEQ-x.y.z.zip` from the [latest release](https://github.com/alessan
 
 Click the headphones icon in the menu bar.
 
-- **Equalizer** tab: drag the sliders (double-click one to reset it), then *Save as…* to create a profile. Click a profile to apply it.
-- **Settings** tab: everything else.
-- 🌐 at the bottom switches language; *Open at login* starts NovaEQ automatically.
+- **Overview** tab: battery, noise control, the equalizer and your profiles. Drag the points of the curve (double-click one to reset it), then **+** to save a profile. Click a profile to apply it; the dial button picks one of the presets stored in the base.
+- **Settings** tab: microphone, audio, wireless, base station display, language and *Open at login*.
 
 Sliders are sent to the headset live; settings are written to the base station's memory only once you stop changing them, so they survive a power cycle without wearing out its flash.
 

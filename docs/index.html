@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaEQ — Arctis Nova Pro Wireless Equalizer for Mac (free, open source)</title>
+<meta name="description" content="Custom EQ for the SteelSeries Arctis Nova Pro Wireless on macOS. NovaEQ is a free menu bar app with a 10-band equalizer, EQ profiles for music, ANC and transparency, sidetone, mic and battery — the settings SteelSeries Sonar only offers on Windows.">
+<meta name="keywords" content="Arctis Nova Pro Mac, Arctis Nova Pro Wireless equalizer Mac, Arctis Nova Pro EQ macOS, SteelSeries GG Mac equalizer, SteelSeries Sonar Mac alternative, Arctis Nova Pro sidetone Mac, Arctis Nova Pro ANC Mac">
+<link rel="canonical" href="https://alessandroros.github.io/NovaEQ/">
+<link rel="icon" type="image/png" href="images/icon-256.png">
+<link rel="apple-touch-icon" href="images/icon-256.png">
+<meta name="theme-color" content="#1b1540">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NovaEQ">
+<meta property="og:title" content="NovaEQ — Arctis Nova Pro Wireless equalizer for Mac">
+<meta property="og:description" content="Free macOS menu bar app: custom EQ profiles, ANC, sidetone and battery for the SteelSeries Arctis Nova Pro Wireless.">
+<meta property="og:url" content="https://alessandroros.github.io/NovaEQ/">
+<meta property="og:image" content="https://alessandroros.github.io/NovaEQ/images/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "NovaEQ",
+      "description": "macOS menu bar equalizer and settings app for the SteelSeries Arctis Nova Pro Wireless headset.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS 14 or later",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "downloadUrl": "https://github.com/alessandroros/NovaEQ/releases/latest",
+      "softwareHelp": "https://github.com/alessandroros/NovaEQ#readme",
+      "image": "https://alessandroros.github.io/NovaEQ/images/overview.png",
+      "url": "https://alessandroros.github.io/NovaEQ/"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Can I use the Arctis Nova Pro Wireless equalizer on a Mac?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. NovaEQ sets the 10-band custom EQ of the Arctis Nova Pro Wireless base station from macOS. The EQ runs on the base station itself, so it applies to every app." } },
+        { "@type": "Question", "name": "Is there a SteelSeries Sonar alternative for macOS?",
+          "acceptedAnswer": { "@type": "Answer", "text": "SteelSeries Sonar is Windows only. NovaEQ is a free, open source alternative for the Arctis Nova Pro Wireless on Mac: custom EQ profiles, ANC and transparency, sidetone, mic volume, wireless mode and battery." } },
+        { "@type": "Question", "name": "Does it work with Spotify, Apple Music and YouTube?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. NovaEQ does not install a virtual audio device: it programs the equalizer inside the base station, so every sound going to the headset uses it." } },
+        { "@type": "Question", "name": "Which headsets are supported?",
+          "acceptedAnswer": { "@type": "Answer", "text": "SteelSeries Arctis Nova Pro Wireless and Arctis Nova Pro Wireless X, connected to the Mac through the base station's USB port. macOS 14 Sonoma or later, Apple Silicon or Intel." } }
+      ]
+    }
+  ]
+}
+</script>
+
+<style>
+  :root {
+    --bg: #0f0d1f;
+    --card: #1b1930;
+    --text: #f2f1f8;
+    --muted: #a9a6c2;
+    --accent: #4f8cff;
+    --accent-2: #b06cff;
+    --line: rgba(255,255,255,.09);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(79,140,255,.28), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(176,108,255,.25), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); }
+  nav .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  nav .links a { color: var(--muted); margin-left: 22px; font-size: 15px; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; padding: 48px 0 72px; }
+  .eyebrow { color: var(--accent-2); font-weight: 600; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.08; margin: 12px 0 18px; letter-spacing: -.02em; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: 19px; max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 18px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 16px; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.secondary { background: rgba(255,255,255,.08); color: var(--text); border: 1px solid var(--line); }
+  .btn:hover { text-decoration: none; filter: brightness(1.1); }
+
+  .install pre { margin: 0; font: inherit; white-space: pre; overflow-x: auto; padding-right: 60px; }
+  .install { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font: 13.5px/1.7 ui-monospace, "SF Mono", Menlo, monospace; color: #d9d7ea; position: relative; }
+  .install .c { color: #7d7a99; }
+  .copy { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.1); color: var(--text); border: 0; border-radius: 7px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  .note { color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+  .shot { justify-self: center; }
+  .shot img { width: 100%; max-width: 380px; display: block; }
+
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 32px; letter-spacing: -.01em; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .feature { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .feature h3 { margin: 6px 0 8px; font-size: 18px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .feature .i { font-size: 24px; }
+
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .two img { width: 100%; max-width: 380px; display: block; margin: 0 auto; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin-bottom: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 860px) {
+    .hero, .two { grid-template-columns: minmax(0, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+    nav .links { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="images/icon-256.png" alt="">NovaEQ</a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/alessandroros/NovaEQ">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Free · Open source · macOS</div>
+      <h1>The <span>Arctis Nova Pro Wireless</span> equalizer for Mac</h1>
+      <p class="lead">
+        SteelSeries Sonar and its custom EQ are Windows-only. NovaEQ brings them to macOS:
+        a tiny menu bar app with a 10-band equalizer, EQ profiles for music, ANC and transparency,
+        sidetone, mic and battery for your Arctis Nova Pro Wireless.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/alessandroros/NovaEQ/releases/latest">⬇ Download for Mac</a>
+        <a class="btn secondary" href="https://github.com/alessandroros/NovaEQ">★ View on GitHub</a>
+      </div>
+      <div class="install">
+        <button class="copy" type="button">Copy</button>
+        <pre id="brew"><span class="c"># or install with Homebrew</span>
+brew tap alessandroros/novaeq https://github.com/alessandroros/NovaEQ
+brew trust alessandroros/novaeq
+brew install --cask novaeq</pre>
+      </div>
+      <p class="note">macOS 14 Sonoma or later · Apple Silicon and Intel · Arctis Nova Pro Wireless and Wireless X</p>
+    </div>
+    <div class="shot">
+      <img src="images/overview.png" width="380" alt="NovaEQ menu bar panel on macOS: headset battery, ANC, 10-band equalizer and EQ profiles for the Arctis Nova Pro Wireless">
+    </div>
+  </header>
+
+  <section id="features">
+    <h2>Everything SteelSeries GG doesn't do on Mac</h2>
+    <div class="grid">
+      <div class="feature"><div class="i">🎚️</div><h3>10-band equalizer</h3>
+        <p>32 Hz – 16 kHz, ±10 dB in 0.5 dB steps. Drag the curve and hear the change live.</p></div>
+      <div class="feature"><div class="i">🎵</div><h3>EQ profiles for music</h3>
+        <p>Flat, Bass Boost, Music, Voice/Podcast, FPS, or your own. Switch with one click.</p></div>
+      <div class="feature"><div class="i">🔇</div><h3>ANC &amp; transparency</h3>
+        <p>Off, transparency or active noise cancelling, plus the transparency level.</p></div>
+      <div class="feature"><div class="i">🎙️</div><h3>Sidetone &amp; mic</h3>
+        <p>Sidetone, mic volume, mute LED brightness and high gain.</p></div>
+      <div class="feature"><div class="i">🔋</div><h3>Battery at a glance</h3>
+        <p>Headset and spare battery in the menu bar, with a 12-hour history chart.</p></div>
+      <div class="feature"><div class="i">📡</div><h3>Base station settings</h3>
+        <p>Speed/Range wireless mode, auto power off, Bluetooth, OLED brightness and home screen.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="two">
+      <div>
+        <h2>Works with every app</h2>
+        <p class="lead">
+          No virtual audio device, no kernel extension, no background service. NovaEQ programs the
+          equalizer inside the base station over USB, so Spotify, Apple Music, YouTube, games and calls
+          all use your EQ, and it stays there even when the app is closed.
+        </p>
+        <p class="lead">Available in English, Italiano, Deutsch, Français and Español.</p>
+      </div>
+      <img src="images/settings.png" width="380" alt="NovaEQ settings for the Arctis Nova Pro Wireless: sidetone, mic volume, wireless mode, Bluetooth calls and base station display">
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <details open>
+      <summary>Can I use the Arctis Nova Pro Wireless equalizer on a Mac?</summary>
+      <p>Yes. NovaEQ sets the 10-band custom EQ of the Arctis Nova Pro Wireless base station from macOS. The EQ runs on the base station itself, so it applies to every app.</p>
+    </details>
+    <details>
+      <summary>Is there a SteelSeries Sonar alternative for macOS?</summary>
+      <p>SteelSeries Sonar is Windows only. NovaEQ is a free, open source alternative for the Arctis Nova Pro Wireless on Mac: custom EQ profiles, ANC and transparency, sidetone, mic volume, wireless mode and battery.</p>
+    </details>
+    <details>
+      <summary>Does it work with Spotify, Apple Music and YouTube?</summary>
+      <p>Yes. NovaEQ does not install a virtual audio device: it programs the equalizer inside the base station, so every sound going to the headset uses it.</p>
+    </details>
+    <details>
+      <summary>Which headsets are supported?</summary>
+      <p>SteelSeries Arctis Nova Pro Wireless and Arctis Nova Pro Wireless X, connected to the Mac through the base station's USB port. macOS 14 Sonoma or later, Apple Silicon or Intel.</p>
+    </details>
+    <details>
+      <summary>macOS says the app can't be opened. What do I do?</summary>
+      <p>NovaEQ is not notarized by Apple (that needs a paid developer account). The first time, open System Settings → Privacy &amp; Security and click <b>Open Anyway</b>. You only need to do it once.</p>
+    </details>
+  </section>
+
+  <footer>
+    NovaEQ is free software under the <a href="https://github.com/alessandroros/NovaEQ/blob/main/LICENSE">GPL-3.0</a> license.
+    It is an independent project, not affiliated with or endorsed by SteelSeries. “SteelSeries” and “Arctis” are trademarks of their respective owner.
+  </footer>
+</div>
+
+<script>
+  document.querySelector('.copy').addEventListener('click', e => {
+    const text = document.getElementById('brew').innerText
+      .split('\n').filter(l => l.startsWith('brew')).join('\n');
+    navigator.clipboard.writeText(text).then(() => {
+      e.target.textContent = 'Copied';
+      setTimeout(() => (e.target.textContent = 'Copy'), 1500);
+    });
+  });
+</script>
+</body>
+</html>
