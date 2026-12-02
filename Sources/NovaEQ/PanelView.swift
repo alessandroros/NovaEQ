@@ -13,15 +13,21 @@ struct PanelView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            Group {
+            // Both tabs get the same fixed height, so the menu bar window never
+            // resizes or jumps when switching; the pages slide sideways instead.
+            ZStack(alignment: .top) {
                 if showingSettings {
                     SettingsView()
+                        .padding(.horizontal, 12)
+                        .transition(.push(from: .trailing))
                 } else {
                     DashboardView()
+                        .padding(.horizontal, 12)
+                        .transition(.push(from: .leading))
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.bottom, 10)
+            .frame(height: Theme.contentHeight, alignment: .top)
+            .clipped()
         }
         .frame(width: Theme.panelWidth)
     }
@@ -37,7 +43,9 @@ struct PanelView: View {
             PillPicker(options: [
                 .init(value: false, title: "Overview", icon: "headphones"),
                 .init(value: true, title: "Settings", icon: "slider.horizontal.3"),
-            ], selection: showingSettings) { showingSettings = $0 }
+            ], selection: showingSettings) { tab in
+                withAnimation(.snappy(duration: 0.28)) { showingSettings = tab }
+            }
         }
         .padding(.horizontal, 12)
         .frame(height: 40)

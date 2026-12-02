@@ -5,6 +5,8 @@ import SwiftUI
 /// thin section titles, label ··· value rows, compact bars and history charts.
 enum Theme {
     static let panelWidth: CGFloat = 300
+    /// Height of the page below the header, the same for every tab (fits the dashboard with a full profile list)
+    static let contentHeight: CGFloat = 584
     static let labelFont = Font.system(size: 11)
     static let valueFont = Font.system(size: 11, weight: .medium).monospacedDigit()
     static let hairline = Color.primary.opacity(0.12)
@@ -153,6 +155,7 @@ struct PillPicker<T: Hashable>: View {
     let options: [Option]
     let selection: T?
     let onSelect: (T) -> Void
+    @Namespace private var highlight
 
     var body: some View {
         HStack(spacing: 2) {
@@ -169,13 +172,20 @@ struct PillPicker<T: Hashable>: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, minHeight: 22)
-                    .background(RoundedRectangle(cornerRadius: 5).fill(on ? Color.accentColor : .clear))
+                    .background {
+                        // one highlight that slides between segments
+                        if on {
+                            RoundedRectangle(cornerRadius: 5).fill(Color.accentColor)
+                                .matchedGeometryEffect(id: "highlight", in: highlight)
+                        }
+                    }
                     .foregroundStyle(on ? Color.white : Color.primary)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
+        .animation(.snappy(duration: 0.25), value: selection)
         .padding(2)
         .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(0.07)))
     }

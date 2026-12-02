@@ -83,8 +83,9 @@ struct SettingsView: View {
                 .padding(.top, 4)
             }
             .padding(.vertical, 2)
+            .padding(.bottom, 8)
         }
-        .frame(height: 520)
+        .scrollIndicators(.never)
     }
 
     private var appVersion: String {
