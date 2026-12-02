@@ -83,13 +83,12 @@
 "Battery" = "Batería";
 "Charged" = "Cargada";
 "Charging" = "Cargando";
-"Close" = "Cerrar";
 "GitHub" = "GitHub";
 "No data yet" = "Sin datos aún";
 "Noise control" = "Control de ruido";
 "Profiles" = "Perfiles";
 "Quit NovaEQ" = "Salir de NovaEQ";
-"Refresh" = "Actualizar";
+"Overview" = "Resumen";
 "Spare battery" = "Batería de repuesto";
 "Status" = "Estado";
 "Transp." = "Transp.";

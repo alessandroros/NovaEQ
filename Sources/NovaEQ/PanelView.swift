@@ -27,23 +27,25 @@ struct PanelView: View {
     }
 
     private var header: some View {
-        HStack {
-            IconButton(systemName: "arrow.clockwise", help: "Refresh", action: state.refreshSettings)
-            Spacer()
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(state.connected ? Color.green : Color.secondary.opacity(0.4))
-                    .frame(width: 6, height: 6)
-                Text(verbatim: "NovaEQ").font(.system(size: 13, weight: .semibold))
-            }
-            Spacer()
-            IconButton(systemName: showingSettings ? "xmark" : "gearshape",
-                       help: showingSettings ? "Close" : "Settings") {
-                showingSettings.toggle()
-            }
+        HStack(spacing: 6) {
+            Circle()
+                .fill(state.connected ? Color.green : Color.secondary.opacity(0.4))
+                .frame(width: 6, height: 6)
+            Text(verbatim: "NovaEQ").font(.system(size: 13, weight: .semibold))
+                .fixedSize()
+                .padding(.trailing, 6)
+            PillPicker(options: [
+                .init(value: false, title: "Overview", icon: "headphones"),
+                .init(value: true, title: "Settings", icon: "slider.horizontal.3"),
+            ], selection: showingSettings) { showingSettings = $0 }
         }
-        .padding(.horizontal, 8)
-        .frame(height: 34)
+        .padding(.horizontal, 12)
+        .frame(height: 40)
+        // the base answers in a few ms: read everything fresh whenever the panel opens
+        // (the menu bar panel is the app's only window, so "became key" means "was opened")
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            state.refreshSettings()
+        }
     }
 }
 

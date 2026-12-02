@@ -167,6 +167,7 @@ struct PillPicker<T: Hashable>: View {
                     }
                     .font(.system(size: 11, weight: on ? .semibold : .regular))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, minHeight: 22)
                     .background(RoundedRectangle(cornerRadius: 5).fill(on ? Color.accentColor : .clear))
                     .foregroundStyle(on ? Color.white : Color.primary)
