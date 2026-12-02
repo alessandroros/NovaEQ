@@ -4,11 +4,19 @@ import Foundation
 public struct NovaSettings: Equatable, CustomStringConvertible {
     public enum NoiseMode: Int { case off = 0, transparency = 1, anc = 2 }
     public enum BatteryStatus: Int { case disconnected = 1, charging = 2, charged = 4, discharging = 8 }
+    public enum BluetoothState: Equatable { case off, pairing, connected, notConnected, busy, error }
+
+    /// Base station EQ presets that are not game-specific (index = firmware value; 4 = custom)
+    public static let basePresetNames = ["Flat", "Bass Boost", "Focus", "Smiley"]
+    public static let customPreset = 4
 
     // Audio / microfono
     public var sidetone: Int?            // 0-3
     public var micVolume: Int?           // 1-10 (0 = muto)
     public var highGain: Bool?
+    public var eqPreset: Int?            // 0-3 base presets, 4 custom, 5-18 game presets
+    public var volumePercent: Int?       // volume set on the base knob
+    public var surround: Bool?
     // Base / display
     public var oledBrightness: Int?      // 1-10
     public var dimTimerMinutes: Int?     // 0 = mai
@@ -20,6 +28,7 @@ public struct NovaSettings: Equatable, CustomStringConvertible {
     // Bluetooth
     public var bluetoothOnStartup: Bool?
     public var bluetoothCall: Int?       // 0 off, 1 on, 2 auto
+    public var bluetooth: BluetoothState?
     // Solo lettura
     public var noiseMode: NoiseMode?
     public var transparencyLevel: Int?   // 1-10
@@ -49,8 +58,11 @@ public struct NovaSettings: Equatable, CustomStringConvertible {
         func b(_ i: Int) -> UInt8? { i < r.count ? r[i] : nil }
 
         switch r[1] {
-        case 0x20 where r.count >= 19: // impostazioni audio
+        case 0x20 where r.count >= 19: // audio settings
+            volumePercent = Int((Double(min(r[3], 56)) / 56 * 100).rounded())
             highGain = r[4] == 2
+            surround = r[5] == 1
+            eqPreset = Int(r[6])
             micVolume = Int(r[17])
             sidetone = Int(r[18])
         case 0x80 where r.count >= 6: // display
@@ -60,6 +72,7 @@ public struct NovaSettings: Equatable, CustomStringConvertible {
         case 0xB0 where r.count >= 16: // wireless / cuffia
             bluetoothOnStartup = r[2] == 1
             bluetoothCall = Int(r[3])
+            bluetooth = Self.bluetoothState(mode: r[4], status: r[5])
             headsetBattery = Self.percent(r[6])
             spareBattery = Self.percent(r[7])
             transparencyLevel = Int(r[8])
@@ -72,6 +85,7 @@ public struct NovaSettings: Equatable, CustomStringConvertible {
             headsetStatus = BatteryStatus(rawValue: Int(r[15]))
         // notifiche spontanee (cambi dalla manopola o conferme)
         case 0x27: highGain = b(2) == 2
+        case 0x2E: eqPreset = b(2).map(Int.init)
         case 0x37: micVolume = b(2).map(Int.init)
         case 0x39: sidetone = b(2).map(Int.init)
         case 0x83: dimTimerMinutes = b(2).flatMap(Self.minutes)
@@ -91,6 +105,20 @@ public struct NovaSettings: Equatable, CustomStringConvertible {
         }
     }
 
+    private static func bluetoothState(mode: UInt8, status: UInt8) -> BluetoothState {
+        switch mode {
+        case 1: return .off
+        case 2: return .pairing
+        default:
+            switch status {
+            case 1: return .connected
+            case 4: return .busy
+            case 8: return .error
+            default: return .notConnected
+            }
+        }
+    }
+
     public var description: String {
         func s<T>(_ v: T?) -> String { v.map { "\($0)" } ?? "?" }
         return """
@@ -99,7 +127,8 @@ public struct NovaSettings: Equatable, CustomStringConvertible {
         sidetone \(s(sidetone))/3, volume mic \(s(micVolume))/10, guadagno alto \(s(highGain))
         display: luminosità \(s(oledBrightness))/10, oscuramento \(s(dimTimerMinutes)) min, home semplice \(s(simpleHomeScreen))
         LED mic \(s(micLEDBrightness))/10, spegnimento auto \(s(autoOffMinutes)) min, modalità \(s(rangeMode.map { $0 ? "Range" : "Speed" }))
-        bluetooth: all'avvio \(s(bluetoothOnStartup)), chiamate \(s(bluetoothCall))
+        bluetooth: \(s(bluetooth)), all'avvio \(s(bluetoothOnStartup)), chiamate \(s(bluetoothCall))
+        preset EQ \(s(eqPreset)), volume \(s(volumePercent))%, surround \(s(surround))
         """
     }
 }
