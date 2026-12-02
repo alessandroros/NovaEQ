@@ -33,8 +33,11 @@ Supported devices: Arctis Nova Pro Wireless (`1038:12E0`), Nova Pro Wireless X (
 ### Homebrew
 
 ```bash
-brew install --cask alessandroros/tap/novaeq
+brew tap alessandroros/novaeq https://github.com/alessandroros/NovaEQ
+brew install --cask novaeq
 ```
+
+Update with `brew upgrade --cask novaeq`.
 
 ### Manual
 
@@ -85,7 +88,8 @@ Project layout:
 | `Sources/NovaEQ` | SwiftUI menu bar app |
 | `Sources/novaeq-cli` | command line tool |
 | `Resources/*.lproj` | translations — PRs for new languages are welcome! |
-| `scripts/release.sh` | builds the release zip and the Homebrew cask |
+| `scripts/release.sh` | builds the release zip and updates the Homebrew cask |
+| `Casks/novaeq.rb` | Homebrew cask (this repo is also the tap) |
 
 ## How it works
 
@@ -118,7 +122,7 @@ NovaEQ is an independent project, **not affiliated with or endorsed by SteelSeri
 
 NovaEQ è una piccola app per la barra dei menu di macOS che porta sul Mac l'**equalizzatore personalizzato** e le impostazioni delle **Arctis Nova Pro Wireless**, che SteelSeries offre solo su Windows: profili EQ (anche per la musica, non solo per i giochi), ANC/trasparenza, sidetone, microfono, modalità wireless, display della base e batteria.
 
-**Installazione:** `brew install --cask alessandroros/tap/novaeq`, oppure scarica lo zip dalle [release](https://github.com/alessandroros/NovaEQ/releases/latest).
+**Installazione:** `brew tap alessandroros/novaeq https://github.com/alessandroros/NovaEQ` e poi `brew install --cask novaeq`, oppure scarica lo zip dalle [release](https://github.com/alessandroros/NovaEQ/releases/latest).
 Al primo avvio macOS la blocca perché non è notarizzata: vai in **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**.
 
 L'app è in italiano se il Mac è in italiano; altrimenti scegli la lingua dal 🌐 in fondo al pannello.
