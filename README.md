@@ -1,0 +1,124 @@
+<p align="center">
+  <img src="Resources/icon-1024.png" width="128" alt="NovaEQ icon">
+</p>
+
+<h1 align="center">NovaEQ</h1>
+
+<p align="center">
+  A tiny macOS menu bar app for the <b>SteelSeries Arctis Nova Pro Wireless</b>:<br>
+  custom equalizer profiles, ANC/transparency and headset settings — the parts of SteelSeries GG that never made it to the Mac.
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build</a> · <a href="#italiano">Italiano</a>
+</p>
+
+---
+
+## Features
+
+- **10-band equalizer** (32 Hz – 16 kHz, ±10 dB in 0.5 dB steps), applied live by the base station's own DSP — it works for every app, not just games.
+- **Profiles**: built-in presets (Flat, Bass Boost, Music, Voice/Podcast…) plus your own — save, rename, delete, switch with one click.
+- **Noise control**: Off / Transparency / ANC, and transparency level.
+- **Headset & base settings**: sidetone, mic volume, mic mute LED, high gain, wireless mode (Speed/Range), auto power off, Bluetooth at power on, base display brightness, dim timer and home screen.
+- **Status**: headset battery, spare battery in the base, mic mute — in the menu bar and in the panel.
+- Stays in sync when you change things from the base station knob.
+- Localized in English, Italiano, Deutsch, Français, Español.
+- No drivers, no background services, no network access. Just USB HID.
+
+Supported devices: Arctis Nova Pro Wireless (`1038:12E0`), Nova Pro Wireless X (`1038:12E5`, `1038:225D`). Requires macOS 14 Sonoma or later, Apple Silicon or Intel.
+
+## Install
+
+### Homebrew
+
+```bash
+brew install --cask alessandroros/tap/novaeq
+```
+
+### Manual
+
+Download `NovaEQ-x.y.z.zip` from the [latest release](https://github.com/alessandroros/NovaEQ/releases/latest), unzip it and move `NovaEQ.app` to `Applications`.
+
+> [!IMPORTANT]
+> NovaEQ is open source but **not notarized by Apple** (that requires a paid developer account).
+> The first time you open it, macOS will refuse: open **System Settings → Privacy & Security** and click **Open Anyway**.
+> You only need to do this once.
+
+## Usage
+
+Click the headphones icon in the menu bar.
+
+- **Equalizer** tab: drag the sliders (double-click one to reset it), then *Save as…* to create a profile. Click a profile to apply it.
+- **Settings** tab: everything else.
+- 🌐 at the bottom switches language; *Open at login* starts NovaEQ automatically.
+
+Sliders are sent to the headset live; settings are written to the base station's memory only once you stop changing them, so they survive a power cycle without wearing out its flash.
+
+Profiles are stored in `~/Library/Application Support/NovaEQ/profiles.json`.
+
+### Command line
+
+A small CLI is included for scripting and debugging:
+
+```bash
+novaeq-cli status                    # read every setting from the base
+novaeq-cli eq 4 3 1.5 0 -1.5 -1.5 0 1.5 3 3.5 [--save]
+novaeq-cli set BD 2 --nosave         # raw command: noise mode = ANC
+```
+
+## Build from source
+
+Requires Xcode 16+ (Swift 6).
+
+```bash
+git clone https://github.com/alessandroros/NovaEQ.git
+cd NovaEQ
+./build-app.sh --install    # builds a universal NovaEQ.app and copies it to ~/Applications
+```
+
+Project layout:
+
+| Path | What |
+|---|---|
+| `Sources/NovaCore` | HID protocol (`NovaDevice`), settings parser, profile storage |
+| `Sources/NovaEQ` | SwiftUI menu bar app |
+| `Sources/novaeq-cli` | command line tool |
+| `Resources/*.lproj` | translations — PRs for new languages are welcome! |
+| `scripts/release.sh` | builds the release zip and the Homebrew cask |
+
+## How it works
+
+The base station exposes a vendor HID interface (usage page `0xFFC0`). Every command is a 31-byte output report `06 <cmd> <args…>`:
+
+| Command | Meaning |
+|---|---|
+| `2E n` | EQ preset (4 = custom) |
+| `33 b0…b9` | custom EQ, each band = `0x14 + 2 × dB` |
+| `39 n` / `37 n` / `27 n` | sidetone 0-3 / mic volume 1-10 / gain (1 low, 2 high) |
+| `BD n` / `B9 n` | noise mode (0 off, 1 transparency, 2 ANC) / transparency level |
+| `85 n` / `83 n` / `89 n` | display brightness / dim timer / home screen |
+| `BF n` / `C1 n` / `C3 n` | mic LED / auto power off / wireless mode |
+| `20`, `80`, `B0` | read audio / display / wireless+battery status |
+| `09` | save settings to flash |
+
+This protocol was documented by the great work of [HeadsetControl](https://github.com/Sapd/HeadsetControl) and [Linux-Arctis-Manager](https://github.com/elegos/Linux-Arctis-Manager) — thank you!
+
+## Disclaimer
+
+NovaEQ is an independent project, **not affiliated with or endorsed by SteelSeries**. "SteelSeries" and "Arctis" are trademarks of their respective owner. It talks to the device using reverse-engineered commands: it works for me, but use it at your own risk.
+
+## License
+
+[GPL-3.0](LICENSE)
+
+---
+
+## Italiano
+
+NovaEQ è una piccola app per la barra dei menu di macOS che porta sul Mac l'**equalizzatore personalizzato** e le impostazioni delle **Arctis Nova Pro Wireless**, che SteelSeries offre solo su Windows: profili EQ (anche per la musica, non solo per i giochi), ANC/trasparenza, sidetone, microfono, modalità wireless, display della base e batteria.
+
+**Installazione:** `brew install --cask alessandroros/tap/novaeq`, oppure scarica lo zip dalle [release](https://github.com/alessandroros/NovaEQ/releases/latest).
+Al primo avvio macOS la blocca perché non è notarizzata: vai in **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**.
+
+L'app è in italiano se il Mac è in italiano; altrimenti scegli la lingua dal 🌐 in fondo al pannello.
