@@ -1,0 +1,159 @@
+import Foundation
+import NovaCore
+import ServiceManagement
+
+@MainActor
+final class AppState: ObservableObject {
+    @Published private(set) var userProfiles: [EQProfile] = []
+    @Published private(set) var selectedID: UUID?
+    @Published var bands: [Double] = Array(repeating: 0, count: NovaDevice.bandCount) {
+        didSet { if bands != oldValue { scheduleApply() } }
+    }
+    @Published private(set) var connected = false
+    @Published private(set) var settings = NovaSettings()
+    @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
+
+    private let device = NovaDevice()
+    private let store = ProfileStore()
+    private var applyTask: Task<Void, Never>?
+    private var saveTask: Task<Void, Never>?
+    private var pollTimer: Timer?
+
+    var allProfiles: [EQProfile] { EQProfile.builtIns + userProfiles }
+    var selected: EQProfile? { allProfiles.first { $0.id == selectedID } }
+    /// I cursori non corrispondono più al profilo selezionato
+    var isModified: Bool { selected.map { $0.bands != bands } ?? true }
+
+    init() {
+        let snap = store.load()
+        userProfiles = snap.profiles
+        selectedID = snap.selectedID
+        bands = snap.currentBands
+
+        device.onConnectionChange = { [weak self] connected in
+            Task { @MainActor in self?.handleConnection(connected) }
+        }
+        device.onReport = { [weak self] report in
+            Task { @MainActor in self?.handle(report) }
+        }
+        device.start()
+
+        // batteria, ANC e stato cuffia non arrivano sempre come notifica: li rileggo ogni 30 s
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            Task { @MainActor in _ = self?.device.send(.readWireless) }
+        }
+    }
+
+    // MARK: - Profili EQ
+
+    func select(_ profile: EQProfile) {
+        selectedID = profile.id
+        applyTask?.cancel()
+        bands = profile.bands
+        applyNow(persist: true)
+    }
+
+    func saveAsNew(name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let profile = EQProfile(name: trimmed.isEmpty ? String(localized: "Profile \(userProfiles.count + 1)") : trimmed, bands: bands)
+        userProfiles.append(profile)
+        selectedID = profile.id
+        device.saveState()
+        persist()
+    }
+
+    func overwriteSelected() {
+        guard let id = selectedID, let i = userProfiles.firstIndex(where: { $0.id == id }) else { return }
+        userProfiles[i].bands = bands
+        device.saveState()
+        persist()
+    }
+
+    func rename(_ profile: EQProfile, to name: String) {
+        guard let i = userProfiles.firstIndex(where: { $0.id == profile.id }) else { return }
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return }
+        userProfiles[i].name = trimmed
+        persist()
+    }
+
+    func delete(_ profile: EQProfile) {
+        userProfiles.removeAll { $0.id == profile.id }
+        if selectedID == profile.id { selectedID = nil }
+        persist()
+    }
+
+    func resetBands() { bands = Array(repeating: 0, count: NovaDevice.bandCount) }
+
+    // MARK: - Impostazioni della base
+
+    /// Scrive un'impostazione; il salvataggio in flash è raggruppato dopo un attimo,
+    /// così trascinare un cursore non scrive in memoria a ogni passo.
+    func set(_ command: NovaDevice.Command, _ value: Int, persist: Bool = true,
+             _ local: (inout NovaSettings) -> Void) {
+        local(&settings)
+        device.set(command, UInt8(clamping: value), persist: false)
+        guard persist else { return }
+        saveTask?.cancel()
+        saveTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled else { return }
+            self?.device.saveState()
+        }
+    }
+
+    /// ANC / trasparenza / off: è uno stato della cuffia, non serve salvarlo in flash
+    func setNoiseMode(_ mode: NovaSettings.NoiseMode) {
+        set(.noiseMode, mode.rawValue, persist: false) { $0.noiseMode = mode }
+    }
+
+    func refreshSettings() { device.requestAllSettings() }
+
+    func setLaunchAtLogin(_ on: Bool) {
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+        } catch {
+            NSLog("NovaEQ: avvio al login non modificabile: \(error)")
+        }
+        launchAtLogin = SMAppService.mainApp.status == .enabled
+    }
+
+    // MARK: - Privato
+
+    private func handleConnection(_ isConnected: Bool) {
+        connected = isConnected
+        if isConnected {
+            applyNow(persist: false)
+            device.requestAllSettings()
+        } else {
+            settings = NovaSettings()
+        }
+    }
+
+    private func handle(_ report: [UInt8]) {
+        guard report.count > 1 else { return }
+        settings.apply(report: report)
+        // cuffia accesa/spenta o riconnessa: rileggo tutto
+        if report[1] == NovaDevice.Command.connectionChanged.rawValue { device.requestAllSettings() }
+    }
+
+    /// Trascinando i cursori invia l'EQ con un piccolo debounce, senza scrivere in memoria flash
+    private func scheduleApply() {
+        applyTask?.cancel()
+        applyTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(80))
+            guard !Task.isCancelled else { return }
+            self?.applyNow(persist: false)
+        }
+        persist()
+    }
+
+    private func applyNow(persist save: Bool) {
+        device.setEqualizer(bands, persist: save)
+        persist()
+    }
+
+    private func persist() {
+        store.save(.init(profiles: userProfiles, selectedID: selectedID, currentBands: bands))
+    }
+}
