@@ -33,7 +33,7 @@ final class AppState: ObservableObject {
 
     var allProfiles: [EQProfile] { EQProfile.builtIns + userProfiles }
     var selected: EQProfile? { allProfiles.first { $0.id == selectedID } }
-    /// I cursori non corrispondono più al profilo selezionato
+    /// The sliders no longer match the selected profile
     var isModified: Bool { selected.map { $0.bands != bands } ?? true }
 
     init(demo: Bool = false) {
@@ -55,7 +55,7 @@ final class AppState: ObservableObject {
         }
         device.start()
 
-        // batteria, ANC e stato cuffia non arrivano sempre come notifica: li rileggo ogni 30 s
+        // battery, ANC and headset state are not always notified: read them again every 30 s
         pollTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.device.send(.readWireless)
@@ -64,7 +64,7 @@ final class AppState: ObservableObject {
         }
     }
 
-    // MARK: - Profili EQ
+    // MARK: - EQ profiles
 
     func select(_ profile: EQProfile) {
         basePreset = nil
@@ -106,10 +106,10 @@ final class AppState: ObservableObject {
 
     func resetBands() { bands = Array(repeating: 0, count: NovaDevice.bandCount) }
 
-    // MARK: - Impostazioni della base
+    // MARK: - Base station settings
 
-    /// Scrive un'impostazione; il salvataggio in flash è raggruppato dopo un attimo,
-    /// così trascinare un cursore non scrive in memoria a ogni passo.
+    /// Writes a setting; the flash save is batched shortly after,
+    /// so dragging a slider does not write to memory at every step.
     func set(_ command: NovaDevice.Command, _ value: Int, persist: Bool = true,
              _ local: (inout NovaSettings) -> Void) {
         local(&settings)
@@ -130,7 +130,7 @@ final class AppState: ObservableObject {
         set(.eqPreset, index) { $0.eqPreset = index }
     }
 
-    /// ANC / trasparenza / off: è uno stato della cuffia, non serve salvarlo in flash
+    /// ANC / transparency / off is headset state: no need to save it to flash
     func setNoiseMode(_ mode: NovaSettings.NoiseMode) {
         set(.noiseMode, mode.rawValue, persist: false) { $0.noiseMode = mode }
     }
@@ -172,11 +172,11 @@ final class AppState: ObservableObject {
         if report[1] == NovaDevice.Command.eqPreset.rawValue, report.count > 2 {
             basePreset = Int(report[2]) == NovaSettings.customPreset ? nil : Int(report[2])
         }
-        // cuffia accesa/spenta o riconnessa: rileggo tutto
+        // headset powered on/off or reconnected: read everything again
         if report[1] == NovaDevice.Command.connectionChanged.rawValue { device.requestAllSettings() }
     }
 
-    /// Trascinando i cursori invia l'EQ con un piccolo debounce, senza scrivere in memoria flash
+    /// While dragging the sliders, sends the EQ with a short debounce, without writing to flash
     private func scheduleApply() {
         basePreset = nil // moving a slider means "use my custom EQ"
         applyTask?.cancel()

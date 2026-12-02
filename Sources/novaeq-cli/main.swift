@@ -1,11 +1,11 @@
 import Foundation
 import NovaCore
 
-// Uso:
-//   novaeq-cli status                         stato e impostazioni lette dalla base
-//   novaeq-cli dump                           byte grezzi delle risposte di lettura
+// Usage:
+//   novaeq-cli status                         state and settings read from the base
+//   novaeq-cli dump                           raw bytes of the read responses
 //   novaeq-cli eq 0 0 2 0 0 0 0 0 0 0 [--save]
-//   novaeq-cli set <cmd hex> <valore>         es. set 39 2  (sidetone medio), salva in flash
+//   novaeq-cli set <cmd hex> <value>          e.g. set 39 2  (medium sidetone), saves to flash
 
 let args = Array(CommandLine.arguments.dropFirst())
 guard let command = args.first else {

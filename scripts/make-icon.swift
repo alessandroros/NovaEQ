@@ -1,5 +1,5 @@
-// Disegna l'icona di NovaEQ (1024×1024 PNG).
-// Uso: swift scripts/make-icon.swift <output.png>
+// Draws the NovaEQ icon (1024×1024 PNG).
+// Usage: swift scripts/make-icon.swift <output.png>
 import AppKit
 
 let size: CGFloat = 1024
@@ -16,7 +16,7 @@ func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> NSColor {
             blue: CGFloat(hex & 0xFF) / 255, alpha: a)
 }
 
-// Squircle in stile macOS: 824 px centrato, con ombra
+// macOS-style squircle: 824 px, centered, with a shadow
 let tile = CGRect(x: 100, y: 100, width: 824, height: 824)
 let shape = NSBezierPath(roundedRect: tile, xRadius: 185, yRadius: 185)
 
@@ -26,21 +26,21 @@ rgb(0x1A1033).setFill()
 shape.fill()
 ctx.restoreGState()
 
-// Sfondo: gradiente viola notte → blu
+// Background: night purple → blue gradient
 ctx.saveGState()
 shape.addClip()
 NSGradient(colors: [rgb(0x2B1A5E), rgb(0x1B2F7A), rgb(0x0E4C8C)],
            atLocations: [0, 0.55, 1], colorSpace: .sRGB)!
     .draw(in: tile, angle: -60)
 
-// Bagliore morbido dietro le cuffie
+// Soft glow behind the headphones
 let glow = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
                       colors: [rgb(0x7C5CFF, 0.6).cgColor, rgb(0x7C5CFF, 0.2).cgColor, rgb(0x7C5CFF, 0).cgColor] as CFArray,
                       locations: [0, 0.5, 1])!
 ctx.drawRadialGradient(glow, startCenter: CGPoint(x: 512, y: 620), startRadius: 0,
                        endCenter: CGPoint(x: 512, y: 620), endRadius: 380, options: [])
 
-// Barre dell'equalizzatore in basso, gradiente ciano → rosa
+// Equalizer bars at the bottom, cyan → pink gradient
 let bars: [CGFloat] = [0.35, 0.55, 0.8, 0.6, 0.4, 0.5, 0.75, 0.95, 0.65, 0.45]
 let barW: CGFloat = 38, gap: CGFloat = 22
 let totalW = CGFloat(bars.count) * barW + CGFloat(bars.count - 1) * gap
@@ -56,7 +56,7 @@ for (i, h) in bars.enumerated() {
     ctx.restoreGState()
 }
 
-// Cuffie (SF Symbol) bianche, con leggera ombra
+// White headphones (SF Symbol) with a light shadow
 let config = NSImage.SymbolConfiguration(pointSize: 400, weight: .semibold)
     .applying(.init(paletteColors: [.white]))
 if let symbol = NSImage(systemSymbolName: "headphones", accessibilityDescription: nil)?
@@ -69,13 +69,13 @@ if let symbol = NSImage(systemSymbolName: "headphones", accessibilityDescription
     symbol.draw(in: rect)
 }
 
-// Riflesso lucido in alto
+// Glossy highlight at the top
 ctx.setShadow(offset: .zero, blur: 0, color: nil)
 NSGradient(colors: [NSColor.white.withAlphaComponent(0.16), NSColor.white.withAlphaComponent(0)])!
     .draw(in: CGRect(x: tile.minX, y: tile.midY, width: tile.width, height: tile.height / 2), angle: -90)
 ctx.restoreGState()
 
-// Bordo sottile
+// Thin border
 rgb(0xFFFFFF, 0.12).setStroke()
 shape.lineWidth = 3
 shape.stroke()

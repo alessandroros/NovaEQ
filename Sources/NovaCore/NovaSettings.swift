@@ -1,6 +1,6 @@
 import Foundation
 
-/// Stato della base/cuffia ricostruito dai report HID (letture e notifiche spontanee).
+/// Base/headset state rebuilt from HID reports (reads and unsolicited notifications).
 public struct NovaSettings: Equatable, CustomStringConvertible {
     public enum NoiseMode: Int { case off = 0, transparency = 1, anc = 2 }
     public enum BatteryStatus: Int { case disconnected = 1, charging = 2, charged = 4, discharging = 8 }
@@ -10,37 +10,37 @@ public struct NovaSettings: Equatable, CustomStringConvertible {
     public static let basePresetNames = ["Flat", "Bass Boost", "Focus", "Smiley"]
     public static let customPreset = 4
 
-    // Audio / microfono
+    // Audio / microphone
     public var sidetone: Int?            // 0-3
-    public var micVolume: Int?           // 1-10 (0 = muto)
+    public var micVolume: Int?           // 1-10 (0 = muted)
     public var highGain: Bool?
     public var eqPreset: Int?            // 0-3 base presets, 4 custom, 5-18 game presets
     public var volumePercent: Int?       // volume set on the base knob
     public var surround: Bool?
     // Base / display
     public var oledBrightness: Int?      // 1-10
-    public var dimTimerMinutes: Int?     // 0 = mai
+    public var dimTimerMinutes: Int?     // 0 = never
     public var simpleHomeScreen: Bool?
-    // Cuffia
+    // Headset
     public var micLEDBrightness: Int?    // 1-10
-    public var autoOffMinutes: Int?      // 0 = mai
+    public var autoOffMinutes: Int?      // 0 = never
     public var rangeMode: Bool?          // false = Speed, true = Range
     // Bluetooth
     public var bluetoothOnStartup: Bool?
     public var bluetoothCall: Int?       // 0 off, 1 on, 2 auto
     public var bluetooth: BluetoothState?
-    // Solo lettura
+    // Read-only
     public var noiseMode: NoiseMode?
     public var transparencyLevel: Int?   // 1-10
     public var micMuted: Bool?
     public var headsetBattery: Int?      // %
-    public var spareBattery: Int?        // % batteria di scorta nella base
+    public var spareBattery: Int?        // % of the spare battery in the base
     public var headsetStatus: BatteryStatus?
     public var headsetConnected: Bool?
 
     public init() {}
 
-    /// Valori dei timer accettati dalla base (indice = valore firmware)
+    /// Timer values accepted by the base (index = firmware value)
     public static let timerMinutes = [0, 1, 5, 10, 15, 30, 60]
 
     public static func timerEnum(forMinutes m: Int) -> UInt8 {
@@ -69,7 +69,7 @@ public struct NovaSettings: Equatable, CustomStringConvertible {
             dimTimerMinutes = Self.minutes(r[2])
             oledBrightness = Int(r[3])
             simpleHomeScreen = r[5] == 1
-        case 0xB0 where r.count >= 16: // wireless / cuffia
+        case 0xB0 where r.count >= 16: // wireless / headset
             bluetoothOnStartup = r[2] == 1
             bluetoothCall = Int(r[3])
             bluetooth = Self.bluetoothState(mode: r[4], status: r[5])
@@ -83,7 +83,7 @@ public struct NovaSettings: Equatable, CustomStringConvertible {
             rangeMode = r[13] == 1
             headsetConnected = r[14] == 8
             headsetStatus = BatteryStatus(rawValue: Int(r[15]))
-        // notifiche spontanee (cambi dalla manopola o conferme)
+        // unsolicited notifications (knob changes or acknowledgements)
         case 0x27: highGain = b(2) == 2
         case 0x2E: eqPreset = b(2).map(Int.init)
         case 0x37: micVolume = b(2).map(Int.init)

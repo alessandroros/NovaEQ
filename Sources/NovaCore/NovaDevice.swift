@@ -1,16 +1,16 @@
 import Foundation
 import IOKit.hid
 
-/// Comunica con la base station SteelSeries Arctis Nova Pro Wireless via HID.
+/// Talks to the SteelSeries Arctis Nova Pro Wireless base station over HID.
 ///
-/// Protocollo (da HeadsetControl e Linux-Arctis-Manager): interfaccia vendor 0xFFC0,
-/// report ID 0x06, pacchetti da 31 byte. Ogni comando è `06 <cmd> <valori…>`;
-/// le impostazioni vanno rese persistenti con `06 09` (salva in flash).
-/// Le letture (`06 20`, `06 80`, `06 B0`) rispondono con un input report che inizia con lo stesso comando;
-/// la base manda anche report spontanei quando si cambia qualcosa dalla manopola.
+/// Protocol (from HeadsetControl and Linux-Arctis-Manager): vendor interface 0xFFC0,
+/// report ID 0x06, 31-byte packets. Every command is `06 <cmd> <values…>`;
+/// settings are made persistent with `06 09` (save to flash).
+/// Reads (`06 20`, `06 80`, `06 B0`) answer with an input report starting with the same command;
+/// the base also sends unsolicited reports when something is changed on the knob.
 public final class NovaDevice {
     public static let vendorID = 0x1038
-    public static let productIDs = [0x12E0, 0x12E5, 0x225D] // Nova Pro Wireless, X, X bianca
+    public static let productIDs = [0x12E0, 0x12E5, 0x225D] // Nova Pro Wireless, X, X white
     public static let bandCount = 10
     public static let bandRange: ClosedRange<Double> = -10...10
     public static let bandStep = 0.5
@@ -41,7 +41,7 @@ public final class NovaDevice {
     }
 
     public var onConnectionChange: ((Bool) -> Void)?
-    /// Ogni input report ricevuto dalla base (byte completi, report ID incluso)
+    /// Every input report received from the base (full bytes, report ID included)
     public var onReport: (([UInt8]) -> Void)?
 
     public private(set) var isConnected = false
@@ -81,7 +81,7 @@ public final class NovaDevice {
         reportBuffer.deallocate()
     }
 
-    /// Avvia la ricerca del dispositivo sul run loop corrente (di solito il main).
+    /// Starts looking for the device on the current run loop (usually the main one).
     public func start() {
         IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetCurrent(), CFRunLoopMode.defaultMode.rawValue)
         IOHIDManagerOpen(manager, IOOptionBits(kIOHIDOptionsTypeNone))
@@ -95,7 +95,7 @@ public final class NovaDevice {
 
     // MARK: - Comandi
 
-    /// Imposta l'EQ custom (10 bande in dB). Passa la base al preset custom.
+    /// Sets the custom EQ (10 bands in dB). Switches the base to the custom preset.
     @discardableResult
     public func setEqualizer(_ bands: [Double], persist: Bool = false) -> Bool {
         guard bands.count == Self.bandCount else { return false }
@@ -109,7 +109,7 @@ public final class NovaDevice {
         return persist ? saveState() : true
     }
 
-    /// Scrive un'impostazione a un byte e (di default) la salva in flash.
+    /// Writes a one-byte setting and (by default) saves it to flash.
     @discardableResult
     public func set(_ command: Command, _ value: UInt8, persist: Bool = true) -> Bool {
         send(command, [value]) && (!persist || saveState())
@@ -118,7 +118,7 @@ public final class NovaDevice {
     @discardableResult
     public func saveState() -> Bool { send(.saveToFlash) }
 
-    /// Chiede tutte le impostazioni; le risposte arrivano in `onReport`.
+    /// Requests all settings; the answers arrive in `onReport`.
     public func requestAllSettings() {
         send(.readAudio)
         send(.readUX)

@@ -13,7 +13,7 @@ public struct EQProfile: Codable, Identifiable, Hashable {
         self.builtIn = builtIn
     }
 
-    // ID fissi così la selezione dei preset sopravvive ai riavvii
+    // Fixed IDs so the preset selection survives restarts
     public static let builtIns: [EQProfile] = [
         .init(id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, name: "Flat",
               bands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], builtIn: true),
@@ -28,7 +28,7 @@ public struct EQProfile: Codable, Identifiable, Hashable {
     ]
 }
 
-/// Salva i profili utente in ~/Library/Application Support/NovaEQ/profiles.json
+/// Stores user profiles in ~/Library/Application Support/NovaEQ/profiles.json
 public struct ProfileStore {
     public struct Snapshot: Codable {
         public var profiles: [EQProfile]

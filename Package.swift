@@ -5,11 +5,11 @@ let package = Package(
     name: "NovaEQ",
     platforms: [.macOS(.v14)],
     targets: [
-        // Protocollo HID della base station + modello dei profili
+        // Base station HID protocol + profile model
         .target(name: "NovaCore"),
-        // App da barra dei menu
+        // Menu bar app
         .executableTarget(name: "NovaEQ", dependencies: ["NovaCore"]),
-        // Piccola CLI per test e script
+        // Small CLI for testing and scripting
         .executableTarget(name: "novaeq-cli", dependencies: ["NovaCore"]),
     ],
     swiftLanguageModes: [.v5]
