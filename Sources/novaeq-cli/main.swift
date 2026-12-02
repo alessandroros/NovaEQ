@@ -9,7 +9,7 @@ import NovaCore
 
 let args = Array(CommandLine.arguments.dropFirst())
 guard let command = args.first else {
-    print("uso: novaeq-cli status | dump | eq <10 valori dB> [--save] | set <cmd hex> <valore>")
+    print("usage: novaeq-cli status | dump | eq <10 dB values> [--save] | set <cmd hex> <value> [--nosave]")
     exit(2)
 }
 
@@ -38,24 +38,24 @@ dev.onConnectionChange = { connected in
         dev.requestAllSettings()
     case "eq":
         let values = args.dropFirst().filter { $0 != "--save" }.compactMap(Double.init)
-        guard values.count == NovaDevice.bandCount else { print("servono 10 valori"); exit(2) }
+        guard values.count == NovaDevice.bandCount else { print("10 values are required"); exit(2) }
         let ok = dev.setEqualizer(values, persist: args.contains("--save"))
-        print(ok ? "EQ applicato: \(values)" : "invio fallito")
+        print(ok ? "EQ applied: \(values)" : "send failed")
         exit(ok ? 0 : 1)
     case "set":
         guard args.count >= 3, let c = UInt8(args[1], radix: 16), let cmd = NovaDevice.Command(rawValue: c),
-              let v = UInt8(args[2]) else { print("uso: set <cmd hex> <valore> [--nosave]"); exit(2) }
+              let v = UInt8(args[2]) else { print("usage: set <cmd hex> <value> [--nosave]"); exit(2) }
         let ok = dev.set(cmd, v, persist: !args.contains("--nosave"))
-        print(ok ? "ok: \(cmd) = \(v)" : "invio fallito")
+        print(ok ? "ok: \(cmd) = \(v)" : "send failed")
         exit(ok ? 0 : 1)
     default:
-        print("comando sconosciuto"); exit(2)
+        print("unknown command"); exit(2)
     }
 }
 
 dev.start()
 DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-    print(dev.isConnected ? "timeout in attesa di risposta" : "base station non trovata")
+    print(dev.isConnected ? "timed out waiting for a response" : "base station not found")
     exit(1)
 }
 RunLoop.main.run()

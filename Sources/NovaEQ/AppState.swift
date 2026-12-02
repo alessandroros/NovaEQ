@@ -141,7 +141,7 @@ final class AppState: ObservableObject {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            NSLog("NovaEQ: avvio al login non modificabile: \(error)")
+            NSLog("NovaEQ: could not change open at login: \(error)")
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }

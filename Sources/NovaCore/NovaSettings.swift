@@ -122,13 +122,13 @@ public struct NovaSettings: Equatable, CustomStringConvertible {
     public var description: String {
         func s<T>(_ v: T?) -> String { v.map { "\($0)" } ?? "?" }
         return """
-        cuffia: \(s(headsetConnected.map { $0 ? "collegata" : "non collegata" })), batteria \(s(headsetBattery))% (\(s(headsetStatus))), scorta \(s(spareBattery))%
-        rumore: \(s(noiseMode)), trasparenza \(s(transparencyLevel))/10, mic muto \(s(micMuted))
-        sidetone \(s(sidetone))/3, volume mic \(s(micVolume))/10, guadagno alto \(s(highGain))
-        display: luminosità \(s(oledBrightness))/10, oscuramento \(s(dimTimerMinutes)) min, home semplice \(s(simpleHomeScreen))
-        LED mic \(s(micLEDBrightness))/10, spegnimento auto \(s(autoOffMinutes)) min, modalità \(s(rangeMode.map { $0 ? "Range" : "Speed" }))
-        bluetooth: \(s(bluetooth)), all'avvio \(s(bluetoothOnStartup)), chiamate \(s(bluetoothCall))
-        preset EQ \(s(eqPreset)), volume \(s(volumePercent))%, surround \(s(surround))
+        headset: \(s(headsetConnected.map { $0 ? "connected" : "not connected" })), battery \(s(headsetBattery))% (\(s(headsetStatus))), spare \(s(spareBattery))%
+        noise: \(s(noiseMode)), transparency \(s(transparencyLevel))/10, mic muted \(s(micMuted))
+        sidetone \(s(sidetone))/3, mic volume \(s(micVolume))/10, high gain \(s(highGain))
+        display: brightness \(s(oledBrightness))/10, dim after \(s(dimTimerMinutes)) min, simple home \(s(simpleHomeScreen))
+        mic LED \(s(micLEDBrightness))/10, auto off \(s(autoOffMinutes)) min, mode \(s(rangeMode.map { $0 ? "Range" : "Speed" }))
+        bluetooth: \(s(bluetooth)), on startup \(s(bluetoothOnStartup)), calls \(s(bluetoothCall))
+        EQ preset \(s(eqPreset)), volume \(s(volumePercent))%, surround \(s(surround))
         """
     }
 }
