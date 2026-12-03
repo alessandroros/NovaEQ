@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://alessandroros.github.io/NovaEQ/">Website</a> · <a href="#install">Install</a> · <a href="#updating">Update</a> · <a href="#features">Features</a> · <a href="#help-test-other-headsets">Help test</a> · <a href="#build-from-source">Build</a> · <a href="#italiano">Italiano</a>
+  <a href="https://alessandroros.github.io/NovaEQ/">Website</a> · <a href="#install">Install</a> · <a href="#updating">Update</a> · <a href="#features">Features</a> · <a href="#help-test-other-headsets">Help test</a> · <a href="#build-from-source">Build</a>
 </p>
 
 <p align="center">
@@ -185,22 +185,3 @@ NovaEQ is an independent project, **not affiliated with or endorsed by SteelSeri
 ## License
 
 [GPL-3.0](LICENSE)
-
----
-
-## Italiano
-
-NovaEQ è una piccola app per la barra dei menu di macOS che porta sul Mac l'**equalizzatore personalizzato** e le impostazioni delle **Arctis Nova Pro Wireless**, che SteelSeries offre solo su Windows: profili EQ (anche per la musica, non solo per i giochi), ChatMix come Sonar su Windows (macOS 14.2+), ANC/trasparenza, sidetone, microfono, modalità wireless, display della base e batteria.
-
-**Installazione:** `brew tap alessandroros/novaeq https://github.com/alessandroros/NovaEQ`, `brew trust alessandroros/novaeq` e poi `brew install --cask novaeq`, oppure scarica lo zip dalle [release](https://github.com/alessandroros/NovaEQ/releases/latest).
-Al primo avvio macOS la blocca perché non è notarizzata: vai in **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**.
-
-**Aggiornamento:** quando esce una nuova versione, accanto a *NovaEQ* compare una freccina blu e in **Impostazioni → App** trovi il pulsante.
-- Con Homebrew: `brew upgrade --cask novaeq` (il pulsante copia il comando).
-- A mano: esci da NovaEQ (**Impostazioni → Esci da NovaEQ**), scarica lo zip, trascina la nuova `NovaEQ.app` sopra la vecchia scegliendo **Sostituisci**, poi riaprila. macOS la blocca una volta per ogni nuova versione: premi **Fine** (non *Sposta nel Cestino*) e poi **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**.
-
-Profili, app di chat e impostazioni restano; il permesso audio del ChatMix non viene richiesto di nuovo.
-
-L'app è in italiano se il Mac è in italiano; altrimenti scegli la lingua in **Impostazioni → App → Lingua**.
-
-**Cerchiamo tester con altre cuffie Arctis Nova** (Nova Pro cablata, Nova 7, Nova 5, Nova 3, Elite…): ogni modello usa comandi diversi e lo aggiungiamo solo dopo averlo provato sulla cuffia vera. Se ne hai una, collegala e apri NovaEQ: comparirà il pulsante **Chiedi il supporto su GitHub**, che apre una richiesta già compilata. Ti preparo una versione di prova da provare; bastano circa 15 minuti, senza conoscenze tecniche.
