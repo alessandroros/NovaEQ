@@ -7,7 +7,8 @@ import IOKit.hid
 /// report ID 0x06, 31-byte packets. Every command is `06 <cmd> <values…>`;
 /// settings are made persistent with `06 09` (save to flash).
 /// Reads (`06 20`, `06 80`, `06 B0`) answer with an input report starting with the same command;
-/// the base also sends unsolicited reports when something is changed on the knob.
+/// the base also sends unsolicited reports when something is changed on the knob. Those use
+/// report ID 0x07 instead of 0x06 (e.g. `07 45 <game> <chat>` while the dial is in ChatMix mode).
 public final class NovaDevice {
     public static let vendorID = 0x1038
     public static let productIDs = [0x12E0, 0x12E5, 0x225D] // Nova Pro Wireless, X, X white
