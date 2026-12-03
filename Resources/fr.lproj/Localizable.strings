@@ -113,3 +113,4 @@
 "Download" = "Télécharger";
 "NovaEQ %@ is available" = "NovaEQ %@ est disponible";
 "Once a day NovaEQ asks GitHub for the latest version. Nothing else is sent." = "Une fois par jour, NovaEQ demande la dernière version à GitHub. Rien d'autre n'est envoyé.";
+"Headset off: your choice is applied when you turn it on" = "Casque éteint : appliqué à l’allumage";

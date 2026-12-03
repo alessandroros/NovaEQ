@@ -17,6 +17,10 @@ final class AppState: ObservableObject {
     }
     @Published private(set) var connected = false
     @Published private(set) var settings = NovaSettings()
+    /// Noise mode picked while the headset was off: the headset ignores the base's value
+    /// when it powers on, so it is sent again as soon as the headset connects
+    @Published private(set) var pendingNoiseMode: NovaSettings.NoiseMode?
+    private var pendingNoiseTask: Task<Void, Never>?
     /// A preset stored in the base (0-3, or a game preset chosen on the knob) instead of our custom EQ
     @Published private(set) var basePreset: Int? = UserDefaults.standard.object(forKey: "basePreset") as? Int {
         didSet { if !demo { UserDefaults.standard.set(basePreset, forKey: "basePreset") } }
@@ -156,7 +160,22 @@ final class AppState: ObservableObject {
 
     /// ANC / transparency / off is headset state: no need to save it to flash
     func setNoiseMode(_ mode: NovaSettings.NoiseMode) {
+        pendingNoiseMode = settings.headsetConnected == false ? mode : nil
         set(.noiseMode, mode.rawValue, persist: false) { $0.noiseMode = mode }
+    }
+
+    /// The headset just powered on: apply the noise mode picked while it was off
+    private func applyPendingNoiseMode() {
+        guard let mode = pendingNoiseMode else { return }
+        pendingNoiseTask?.cancel()
+        pendingNoiseTask = Task { [weak self] in
+            // give the headset a moment to finish connecting before talking to it
+            try? await Task.sleep(for: .seconds(1.5))
+            guard let self, !Task.isCancelled, self.pendingNoiseMode == mode else { return }
+            self.pendingNoiseMode = nil
+            self.setNoiseMode(mode)
+            self.device.requestAllSettings()
+        }
     }
 
     func refreshSettings() { device.requestAllSettings() }
@@ -249,7 +268,11 @@ final class AppState: ObservableObject {
 
     private func handle(_ report: [UInt8]) {
         guard report.count > 1 else { return }
+        let headsetWasOn = settings.headsetConnected
         settings.apply(report: report)
+        if headsetWasOn == false, settings.headsetConnected == true { applyPendingNoiseMode() }
+        // while it is off, keep showing the mode the user picked, not the base's stale value
+        if settings.headsetConnected == false, let pendingNoiseMode { settings.noiseMode = pendingNoiseMode }
         if report[1] == NovaDevice.Command.readWireless.rawValue || report[1] == NovaDevice.Command.battery.rawValue {
             recordBattery()
         }

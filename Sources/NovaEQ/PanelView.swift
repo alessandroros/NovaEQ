@@ -110,8 +110,14 @@ struct DashboardView: View {
                 .init(value: .transparency, title: "Transparency", icon: "ear"),
                 .init(value: .anc, title: "ANC", icon: "waveform.slash"),
             ], selection: s.noiseMode, onSelect: state.setNoiseMode)
-            .disabled(!headsetOn)
-            .opacity(headsetOn ? 1 : 0.5)
+            .disabled(!state.connected)
+            .opacity(state.connected ? 1 : 0.5)
+            if state.connected && !headsetOn {
+                Text("Headset off: your choice is applied when you turn it on")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+            }
 
             SectionHeader("Equalizer")
             eqToolbar
