@@ -1,3 +1,16 @@
+## NovaEQ 1.1.0
+
+A new look, inspired by menu bar monitoring apps, and more of the base station's features.
+
+- Redesigned panel: Overview and Settings tabs, battery bars with a 12-hour history chart, an equalizer drawn as a chart, and a fixed-size window that slides between tabs
+- Menu bar widget with noise mode and battery
+- Base station presets (Flat, Bass Boost, Focus, Smiley) from the equalizer toolbar; NovaEQ also follows preset changes made on the base knob
+- Bluetooth calls setting (off / on / auto) and Bluetooth status
+- Base volume and surround status
+- Settings are read again every time you open the panel; the refresh button is gone
+- New translations for all the above in Italiano, Deutsch, Français, Español
+- `novaeq-cli` messages in English
+
 ## NovaEQ 1.0.0
 
 First release.
