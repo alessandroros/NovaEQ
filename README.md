@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://alessandroros.github.io/NovaEQ/">Website</a> · <a href="#install">Install</a> · <a href="#updating">Update</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build</a> · <a href="#italiano">Italiano</a>
+  <a href="https://alessandroros.github.io/NovaEQ/">Website</a> · <a href="#install">Install</a> · <a href="#updating">Update</a> · <a href="#features">Features</a> · <a href="#help-test-other-headsets">Help test</a> · <a href="#build-from-source">Build</a> · <a href="#italiano">Italiano</a>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 
 Supported devices: Arctis Nova Pro Wireless (`1038:12E0`), Nova Pro Wireless X (`1038:12E5`, `1038:225D`). Requires macOS 14 Sonoma or later, Apple Silicon or Intel.
 
-Other Arctis Nova models (Nova Pro wired, Nova Pro Omni, Elite, 7, 5, 4, 3) use different protocols and are not supported yet: NovaEQ recognizes them and offers to open a prefilled GitHub issue. If you own one and can test a development build, please do — that is the only way to add it safely.
+Other Arctis Nova models (Nova Pro wired, Nova Pro Omni, Elite, 7, 5, 4, 3) use different protocols and are not supported yet: NovaEQ recognizes them and offers to open a prefilled GitHub issue. See [Help test other headsets](#help-test-other-headsets).
 
 ## Install
 
@@ -120,6 +120,23 @@ novaeq-cli eq 4 3 1.5 0 -1.5 -1.5 0 1.5 3 3.5 [--save]
 novaeq-cli set BD 2 --nosave         # raw command: noise mode = ANC
 ```
 
+## Help test other headsets
+
+**Wanted: owners of other Arctis Nova headsets.** NovaEQ only supports the Nova Pro Wireless because
+that is the only one I have. The other models (Nova Pro wired, Nova Pro Omni, Nova Elite, Nova 7 / 7X / 7P,
+Nova 5 / 5X, Nova 4, Nova 3) each use a different USB protocol, and sending them the wrong commands could
+change the wrong setting, so a model is added only after someone has tested it on the real headset.
+
+If you have one and a Mac:
+
+1. Plug it in and open NovaEQ: it recognizes the headset and shows **Ask for support on GitHub**.
+   Click it, or [open an issue](https://github.com/alessandroros/NovaEQ/issues/new) with the model name and its USB id
+   (System Information → USB, e.g. `1038:2202`).
+2. I prepare a development build for your model and send it to you in the issue.
+3. You try it and say what works. Nothing is published until you confirm it.
+
+It takes about 15 minutes of your time, and no technical knowledge is needed.
+
 ## Build from source
 
 Requires Xcode 16+ (Swift 6).
@@ -185,3 +202,5 @@ Al primo avvio macOS la blocca perché non è notarizzata: vai in **Impostazioni
 Profili, app di chat e impostazioni restano; il permesso audio del ChatMix non viene richiesto di nuovo.
 
 L'app è in italiano se il Mac è in italiano; altrimenti scegli la lingua in **Impostazioni → App → Lingua**.
+
+**Cerchiamo tester con altre cuffie Arctis Nova** (Nova Pro cablata, Nova 7, Nova 5, Nova 3, Elite…): ogni modello usa comandi diversi e lo aggiungiamo solo dopo averlo provato sulla cuffia vera. Se ne hai una, collegala e apri NovaEQ: comparirà il pulsante **Chiedi il supporto su GitHub**, che apre una richiesta già compilata. Ti preparo una versione di prova da provare; bastano circa 15 minuti, senza conoscenze tecniche.
