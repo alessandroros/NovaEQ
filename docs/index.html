@@ -51,7 +51,9 @@
         { "@type": "Question", "name": "Does ChatMix work on Mac?",
           "acceptedAnswer": { "@type": "Answer", "text": "Yes, on macOS 14.2 or later. Press the volume dial to switch it to ChatMix, then turn it: NovaEQ balances the apps you mark as chat (Discord, Zoom, Teams, FaceTime) against everything else, like SteelSeries Sonar does on Windows. No virtual audio driver is installed." } },
         { "@type": "Question", "name": "Which headsets are supported?",
-          "acceptedAnswer": { "@type": "Answer", "text": "SteelSeries Arctis Nova Pro Wireless and Arctis Nova Pro Wireless X, connected to the Mac through the base station's USB port. macOS 14 Sonoma or later, Apple Silicon or Intel." } }
+          "acceptedAnswer": { "@type": "Answer", "text": "SteelSeries Arctis Nova Pro Wireless and Arctis Nova Pro Wireless X, connected to the Mac through the base station's USB port. macOS 14 Sonoma or later, Apple Silicon or Intel." } },
+        { "@type": "Question", "name": "Does it work with the Arctis Nova 7, Nova 5 or Nova Pro wired?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Not yet. Every Arctis Nova family uses a different USB protocol, so each one has to be added and tested on the real headset. If you plug one in, NovaEQ recognizes it and offers to open a prefilled GitHub issue: owners who can test a development build are how new models get added." } }
       ]
     }
   ]
@@ -179,7 +181,7 @@ brew install --cask novaeq</pre>
       <div class="feature"><div class="i">🎵</div><h3>EQ profiles for music</h3>
         <p>Flat, Bass Boost, Music, Voice/Podcast, FPS, or your own. Switch with one click.</p></div>
       <div class="feature"><div class="i">🔇</div><h3>ANC &amp; transparency</h3>
-        <p>Off, transparency or active noise cancelling, plus the transparency level.</p></div>
+        <p>Off, transparency or active noise cancelling, plus the transparency level. Pick it even with the headset off: it’s applied when you turn it on.</p></div>
       <div class="feature"><div class="i">🎙️</div><h3>Sidetone &amp; mic</h3>
         <p>Sidetone, mic volume, mute LED brightness and high gain.</p></div>
       <div class="feature"><div class="i">🔋</div><h3>Battery at a glance</h3>
@@ -227,6 +229,10 @@ brew install --cask novaeq</pre>
     <details>
       <summary>Which headsets are supported?</summary>
       <p>SteelSeries Arctis Nova Pro Wireless and Arctis Nova Pro Wireless X, connected to the Mac through the base station's USB port. macOS 14 Sonoma or later, Apple Silicon or Intel.</p>
+    </details>
+    <details>
+      <summary>Does it work with the Arctis Nova 7, Nova 5 or Nova Pro wired?</summary>
+      <p>Not yet. Every Arctis Nova family uses a different USB protocol, so each one has to be added and tested on the real headset. If you plug one in, NovaEQ recognizes it and offers to open a prefilled GitHub issue: owners who can test a development build are how new models get added.</p>
     </details>
     <details>
       <summary>macOS says the app can't be opened. What do I do?</summary>
