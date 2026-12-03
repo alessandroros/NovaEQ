@@ -1,3 +1,8 @@
+## NovaEQ 1.3.1
+
+- **Noise control with the headset off**: pick Off, Transparency or ANC even while the headset is off. The headset ignores the base's setting when it powers on, so NovaEQ sends your choice as soon as it connects.
+- **Other Arctis Nova headsets**: if you plug in a Nova model NovaEQ doesn't support yet (Nova 7, Nova 5, Nova Pro wired…), it says so instead of showing "not connected", and offers a prefilled GitHub issue to ask for support.
+
 ## NovaEQ 1.3.0
 
 - **Update check**: NovaEQ tells you when a new version is out, with a download button (or the `brew upgrade` command if you installed with Homebrew). It asks the GitHub API once a day and sends nothing else; you can turn it off in Settings → App.
