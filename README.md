@@ -30,11 +30,12 @@
 - **10-band equalizer** (32 Hz – 16 kHz, ±10 dB in 0.5 dB steps), applied live by the base station's own DSP — it works for every app, not just games.
 - **Profiles**: built-in presets (Flat, Bass Boost, Music, Voice/Podcast…) plus your own — save, rename, delete, switch with one click.
 - **Noise control**: Off / Transparency / ANC, and transparency level.
+- **ChatMix**, like Sonar on Windows: press the volume dial to switch it to ChatMix, then turn it to balance game and chat apps (Discord, Zoom, Teams, FaceTime… you pick which). Needs macOS 14.2+.
 - **Headset & base settings**: sidetone, mic volume, mic mute LED, high gain, wireless mode (Speed/Range), auto power off, Bluetooth at power on, base display brightness, dim timer and home screen.
 - **Status**: headset battery, spare battery in the base, mic mute — in the menu bar and in the panel.
 - Stays in sync when you change things from the base station knob.
 - Localized in English, Italiano, Deutsch, Français, Español.
-- No drivers, no background services, no network access. Just USB HID.
+- No drivers, no background services, no network access. Just USB HID (and Core Audio for ChatMix).
 
 Supported devices: Arctis Nova Pro Wireless (`1038:12E0`), Nova Pro Wireless X (`1038:12E5`, `1038:225D`). Requires macOS 14 Sonoma or later, Apple Silicon or Intel.
 
@@ -66,7 +67,15 @@ Download `NovaEQ-x.y.z.zip` from the [latest release](https://github.com/alessan
 Click the headphones icon in the menu bar.
 
 - **Overview** tab: battery, noise control, the equalizer and your profiles. Drag the points of the curve (double-click one to reset it), then **+** to save a profile. Click a profile to apply it; the dial button picks one of the presets stored in the base.
-- **Settings** tab: microphone, audio, wireless, base station display, language and *Open at login*.
+- **Settings** tab: microphone, audio, ChatMix, wireless, base station display, language and *Open at login*.
+
+### ChatMix
+
+Turn on **Settings → ChatMix** and choose your chat apps (everything else counts as game audio).
+Press the volume dial on the base or the headset to switch it between volume and ChatMix, then turn it.
+The first time, macOS asks for permission to capture other apps' audio: NovaEQ uses it only to set their
+volume on the way to the headset, nothing is recorded. ChatMix works while NovaEQ is running; the equalizer
+works even when it is not, because it lives in the base station.
 
 Sliders are sent to the headset live; settings are written to the base station's memory only once you stop changing them, so they survive a power cycle without wearing out its flash.
 
@@ -115,8 +124,11 @@ The base station exposes a vendor HID interface (usage page `0xFFC0`). Every com
 | `BD n` / `B9 n` | noise mode (0 off, 1 transparency, 2 ANC) / transparency level |
 | `85 n` / `83 n` / `89 n` | display brightness / dim timer / home screen |
 | `BF n` / `C1 n` / `C3 n` | mic LED / auto power off / wireless mode |
+| `49 n` / `8D n` | let the dial switch to ChatMix / Sonar icon on the display |
 | `20`, `80`, `B0` | read audio / display / wireless+battery status |
 | `09` | save settings to flash |
+
+Unsolicited reports (knob changes, battery, ChatMix dial) arrive with report ID `07`, e.g. `07 45 <game> <chat>`.
 
 This protocol was documented by the great work of [HeadsetControl](https://github.com/Sapd/HeadsetControl) and [Linux-Arctis-Manager](https://github.com/elegos/Linux-Arctis-Manager) — thank you!
 
@@ -132,7 +144,7 @@ NovaEQ is an independent project, **not affiliated with or endorsed by SteelSeri
 
 ## Italiano
 
-NovaEQ è una piccola app per la barra dei menu di macOS che porta sul Mac l'**equalizzatore personalizzato** e le impostazioni delle **Arctis Nova Pro Wireless**, che SteelSeries offre solo su Windows: profili EQ (anche per la musica, non solo per i giochi), ANC/trasparenza, sidetone, microfono, modalità wireless, display della base e batteria.
+NovaEQ è una piccola app per la barra dei menu di macOS che porta sul Mac l'**equalizzatore personalizzato** e le impostazioni delle **Arctis Nova Pro Wireless**, che SteelSeries offre solo su Windows: profili EQ (anche per la musica, non solo per i giochi), ChatMix come Sonar su Windows (macOS 14.2+), ANC/trasparenza, sidetone, microfono, modalità wireless, display della base e batteria.
 
 **Installazione:** `brew tap alessandroros/novaeq https://github.com/alessandroros/NovaEQ`, `brew trust alessandroros/novaeq` e poi `brew install --cask novaeq`, oppure scarica lo zip dalle [release](https://github.com/alessandroros/NovaEQ/releases/latest).
 Al primo avvio macOS la blocca perché non è notarizzata: vai in **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**.

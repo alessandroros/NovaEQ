@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="SC-4oXEfee6TdZwcgRLEKwxCh95Wc8DC_YbgGzb_elk">
 <title>NovaEQ — Arctis Nova Pro Wireless Equalizer for Mac (free, open source)</title>
-<meta name="description" content="Custom EQ for the SteelSeries Arctis Nova Pro Wireless on macOS. NovaEQ is a free menu bar app with a 10-band equalizer, EQ profiles for music, ANC and transparency, sidetone, mic and battery — the settings SteelSeries Sonar only offers on Windows.">
-<meta name="keywords" content="Arctis Nova Pro Mac, Arctis Nova Pro Wireless equalizer Mac, Arctis Nova Pro EQ macOS, SteelSeries GG Mac equalizer, SteelSeries Sonar Mac alternative, Arctis Nova Pro sidetone Mac, Arctis Nova Pro ANC Mac">
+<meta name="description" content="Custom EQ and ChatMix for the SteelSeries Arctis Nova Pro Wireless on macOS. NovaEQ is a free menu bar app with a 10-band equalizer, EQ profiles for music, ChatMix, ANC and transparency, sidetone, mic and battery — the settings SteelSeries Sonar only offers on Windows.">
+<meta name="keywords" content="Arctis Nova Pro Mac, Arctis Nova Pro Wireless equalizer Mac, Arctis Nova Pro EQ macOS, SteelSeries GG Mac equalizer, SteelSeries Sonar Mac alternative, Arctis Nova Pro ChatMix Mac, Arctis Nova Pro sidetone Mac, Arctis Nova Pro ANC Mac">
 <link rel="canonical" href="https://alessandroros.github.io/NovaEQ/">
 <link rel="icon" type="image/png" href="images/icon-256.png">
 <link rel="apple-touch-icon" href="images/icon-256.png">
@@ -48,6 +48,8 @@
           "acceptedAnswer": { "@type": "Answer", "text": "SteelSeries Sonar is Windows only. NovaEQ is a free, open source alternative for the Arctis Nova Pro Wireless on Mac: custom EQ profiles, ANC and transparency, sidetone, mic volume, wireless mode and battery." } },
         { "@type": "Question", "name": "Does it work with Spotify, Apple Music and YouTube?",
           "acceptedAnswer": { "@type": "Answer", "text": "Yes. NovaEQ does not install a virtual audio device: it programs the equalizer inside the base station, so every sound going to the headset uses it." } },
+        { "@type": "Question", "name": "Does ChatMix work on Mac?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes, on macOS 14.2 or later. Press the volume dial to switch it to ChatMix, then turn it: NovaEQ balances the apps you mark as chat (Discord, Zoom, Teams, FaceTime) against everything else, like SteelSeries Sonar does on Windows. No virtual audio driver is installed." } },
         { "@type": "Question", "name": "Which headsets are supported?",
           "acceptedAnswer": { "@type": "Answer", "text": "SteelSeries Arctis Nova Pro Wireless and Arctis Nova Pro Wireless X, connected to the Mac through the base station's USB port. macOS 14 Sonoma or later, Apple Silicon or Intel." } }
       ]
@@ -148,7 +150,7 @@
       <h1>The <span>Arctis Nova Pro Wireless</span> equalizer for Mac</h1>
       <p class="lead">
         SteelSeries Sonar and its custom EQ are Windows-only. NovaEQ brings them to macOS:
-        a tiny menu bar app with a 10-band equalizer, EQ profiles for music, ANC and transparency,
+        a tiny menu bar app with a 10-band equalizer, EQ profiles for music, ChatMix, ANC and transparency,
         sidetone, mic and battery for your Arctis Nova Pro Wireless.
       </p>
       <div class="cta">
@@ -182,6 +184,8 @@ brew install --cask novaeq</pre>
         <p>Sidetone, mic volume, mute LED brightness and high gain.</p></div>
       <div class="feature"><div class="i">🔋</div><h3>Battery at a glance</h3>
         <p>Headset and spare battery in the menu bar, with a 12-hour history chart.</p></div>
+      <div class="feature"><div class="i">🎮</div><h3>ChatMix, like Sonar</h3>
+        <p>Turn the base dial to balance game and chat apps (Discord, Zoom, Teams…). No driver needed.</p></div>
       <div class="feature"><div class="i">📡</div><h3>Base station settings</h3>
         <p>Speed/Range wireless mode, auto power off, Bluetooth, OLED brightness and home screen.</p></div>
     </div>
@@ -215,6 +219,10 @@ brew install --cask novaeq</pre>
     <details>
       <summary>Does it work with Spotify, Apple Music and YouTube?</summary>
       <p>Yes. NovaEQ does not install a virtual audio device: it programs the equalizer inside the base station, so every sound going to the headset uses it.</p>
+    </details>
+    <details>
+      <summary>Does ChatMix work on Mac?</summary>
+      <p>Yes, on macOS 14.2 or later. Press the volume dial on the base or the headset to switch it to ChatMix, then turn it: NovaEQ balances the apps you mark as chat (Discord, Zoom, Teams, FaceTime…) against everything else, like SteelSeries Sonar does on Windows. No virtual audio driver is installed.</p>
     </details>
     <details>
       <summary>Which headsets are supported?</summary>
