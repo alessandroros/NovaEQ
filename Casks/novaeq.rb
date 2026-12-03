@@ -1,6 +1,6 @@
 cask "novaeq" do
-  version "1.3.0"
-  sha256 "69ebc691f78c57237b94b2f76a4f1049b4be1ea113ed499ae02ee77c1b8faad7"
+  version "1.3.1"
+  sha256 "53a0f99b393fa9e95e16fc549011125e01141ad0b47735e1962d66c847e2e628"
 
   url "https://github.com/alessandroros/NovaEQ/releases/download/v#{version}/NovaEQ-#{version}.zip"
   name "NovaEQ"
