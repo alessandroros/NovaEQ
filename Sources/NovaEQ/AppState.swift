@@ -365,6 +365,7 @@ final class AppState: ObservableObject {
         settings = s
         chatMixEnabled = true
         chatMixLevels = (game: 100, chat: 64)
+        chatApps = AppState.defaultChatApps // never the user's own list: these end up in public screenshots
         userProfiles = [
             EQProfile(name: "Jazz", bands: [3, 2, 1, 0.5, 0, 0, 1, 2, 2.5, 2]),
             EQProfile(name: "Film", bands: [5, 4, 2, 0, -1, 0, 1.5, 2, 1, 0]),
