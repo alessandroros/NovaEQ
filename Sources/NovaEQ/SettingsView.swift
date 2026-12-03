@@ -4,6 +4,7 @@ import SwiftUI
 /// Settings page: base station controls (everything except the gaming features) and app options.
 struct SettingsView: View {
     @EnvironmentObject var state: AppState
+    @ObservedObject private var updates = UpdateChecker.shared
     private var s: NovaSettings { state.settings }
 
     var body: some View {
@@ -73,6 +74,9 @@ struct SettingsView: View {
                 toggleRow("Open at login", isOn: state.launchAtLogin) { state.setLaunchAtLogin($0) }
                 InfoRow("Language") { LanguageMenu() }
                 InfoRow("Version") { Text(verbatim: appVersion) }
+                UpdateRow()
+                toggleRow("Check for updates", help: "Once a day NovaEQ asks GitHub for the latest version. Nothing else is sent.",
+                          isOn: updates.enabled) { updates.setEnabled($0) }
                 HStack(spacing: 8) {
                     Link(destination: URL(string: "https://github.com/alessandroros/NovaEQ")!) {
                         Label("GitHub", systemImage: "arrow.up.right.square")
@@ -153,5 +157,40 @@ struct SettingsView: View {
 
     private func timerLabel(_ minutes: Int) -> Text {
         minutes == 0 ? Text("Never") : Text("\(minutes) min")
+    }
+}
+
+/// "NovaEQ x.y is available" with a button: download page, or the brew command for Homebrew installs
+private struct UpdateRow: View {
+    @ObservedObject private var updates = UpdateChecker.shared
+    @State private var copied = false
+
+    var body: some View {
+        if let release = updates.available {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(Color.accentColor)
+                    Text("NovaEQ \(release.version) is available").font(.system(size: 11, weight: .semibold))
+                }
+                if updates.installedWithBrew {
+                    Button {
+                        updates.install()
+                        copied = true
+                    } label: {
+                        Label(copied ? "Copied — paste it in Terminal" : "Copy \(UpdateChecker.brewCommand)",
+                              systemImage: copied ? "checkmark" : "doc.on.doc")
+                    }
+                    .buttonStyle(ChipButtonStyle())
+                } else {
+                    Button(action: updates.install) {
+                        Label("Download", systemImage: "arrow.down.circle")
+                    }
+                    .buttonStyle(ChipButtonStyle())
+                }
+            }
+            .padding(8)
+            .background(RoundedRectangle(cornerRadius: 8).fill(Color.accentColor.opacity(0.12)))
+            .padding(.vertical, 2)
+        }
     }
 }

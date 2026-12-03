@@ -4,6 +4,7 @@ import SwiftUI
 struct PanelView: View {
     @EnvironmentObject var state: AppState
     @State private var showingSettings: Bool
+    @ObservedObject private var updates = UpdateChecker.shared
 
     init(showingSettings: Bool = false) {
         _showingSettings = State(initialValue: showingSettings)
@@ -39,7 +40,20 @@ struct PanelView: View {
                 .frame(width: 6, height: 6)
             Text(verbatim: "NovaEQ").font(.system(size: 13, weight: .semibold))
                 .fixedSize()
-                .padding(.trailing, 6)
+                .padding(.trailing, updates.available == nil ? 6 : 0)
+            if let release = updates.available {
+                // a newer release exists: the details and the button are in Settings → App
+                Button {
+                    withAnimation(.snappy(duration: 0.28)) { showingSettings = true }
+                } label: {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Color.accentColor)
+                }
+                .buttonStyle(.plain)
+                .help(Text("NovaEQ \(release.version) is available"))
+                .padding(.trailing, 2)
+            }
             PillPicker(options: [
                 .init(value: false, title: "Overview", icon: "headphones"),
                 .init(value: true, title: "Settings", icon: "slider.horizontal.3"),

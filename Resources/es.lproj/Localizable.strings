@@ -105,3 +105,11 @@
 "Press the volume dial on the base or the headset to switch it between volume and ChatMix, then turn it to balance game and chat apps" = "Pulsa la rueda de volumen de la base o de los auriculares para alternar entre volumen y ChatMix, y luego gírala para equilibrar juego y chat";
 "Remove" = "Quitar";
 "The headset is not available as an audio device" = "Los auriculares no están disponibles como dispositivo de audio";
+
+/* Updates */
+"Check for updates" = "Buscar actualizaciones";
+"Copied — paste it in Terminal" = "Copiado: pégalo en Terminal";
+"Copy %@" = "Copiar %@";
+"Download" = "Descargar";
+"NovaEQ %@ is available" = "NovaEQ %@ está disponible";
+"Once a day NovaEQ asks GitHub for the latest version. Nothing else is sent." = "Una vez al día NovaEQ consulta a GitHub la última versión. No se envía nada más.";
