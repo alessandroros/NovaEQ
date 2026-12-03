@@ -114,3 +114,6 @@
 "NovaEQ %@ is available" = "NovaEQ %@ está disponible";
 "Once a day NovaEQ asks GitHub for the latest version. Nothing else is sent." = "Una vez al día NovaEQ consulta a GitHub la última versión. No se envía nada más.";
 "Headset off: your choice is applied when you turn it on" = "Auriculares apagados: se aplica al encenderlos";
+"Not supported yet" = "Aún no compatible";
+"NovaEQ found your %@, but it only supports the Arctis Nova Pro Wireless for now." = "NovaEQ ha encontrado tus %@, pero por ahora solo es compatible con los Arctis Nova Pro Wireless.";
+"Ask for support on GitHub" = "Pedir compatibilidad en GitHub";

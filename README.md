@@ -40,6 +40,8 @@
 
 Supported devices: Arctis Nova Pro Wireless (`1038:12E0`), Nova Pro Wireless X (`1038:12E5`, `1038:225D`). Requires macOS 14 Sonoma or later, Apple Silicon or Intel.
 
+Other Arctis Nova models (Nova Pro wired, Nova Pro Omni, Elite, 7, 5, 4, 3) use different protocols and are not supported yet: NovaEQ recognizes them and offers to open a prefilled GitHub issue. If you own one and can test a development build, please do — that is the only way to add it safely.
+
 ## Install
 
 ### Homebrew

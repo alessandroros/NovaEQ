@@ -21,6 +21,9 @@ final class AppState: ObservableObject {
     /// when it powers on, so it is sent again as soon as the headset connects
     @Published private(set) var pendingNoiseMode: NovaSettings.NoiseMode?
     private var pendingNoiseTask: Task<Void, Never>?
+    /// A plugged-in Arctis Nova that NovaEQ does not support yet (Nova 7, Nova Pro wired…)
+    @Published private(set) var unsupportedHeadset: OtherHeadsetWatcher.Headset?
+    private let otherHeadsets = OtherHeadsetWatcher()
     /// A preset stored in the base (0-3, or a game preset chosen on the knob) instead of our custom EQ
     @Published private(set) var basePreset: Int? = UserDefaults.standard.object(forKey: "basePreset") as? Int {
         didSet { if !demo { UserDefaults.standard.set(basePreset, forKey: "basePreset") } }
@@ -62,6 +65,12 @@ final class AppState: ObservableObject {
         self.demo = demo
         if demo {
             loadDemo()
+            if CommandLine.arguments.contains("--demo-unsupported") {
+                // screenshots of the "not supported yet" state
+                connected = false
+                settings = NovaSettings()
+                unsupportedHeadset = .init(name: "Arctis Nova 7", productID: 0x2202)
+            }
             return
         }
         let snap = store.load()
@@ -76,6 +85,11 @@ final class AppState: ObservableObject {
             Task { @MainActor in self?.handle(report) }
         }
         device.start()
+
+        otherHeadsets.onChange = { [weak self] list in
+            Task { @MainActor in self?.unsupportedHeadset = list.first }
+        }
+        otherHeadsets.start()
 
         // give the dial back its normal volume role and restore app audio when NovaEQ quits
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil,

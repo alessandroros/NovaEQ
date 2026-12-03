@@ -91,6 +91,9 @@ struct DashboardView: View {
             }
             InfoRow("Spare battery") { BatteryBar(percent: state.connected ? s.spareBattery : nil) }
             InfoRow("Status") { Text(statusText).lineLimit(1) }
+            if !state.connected, let other = state.unsupportedHeadset {
+                UnsupportedHeadsetNote(headset: other)
+            }
             if state.chatMixEnabled {
                 InfoRow("ChatMix") {
                     HStack(spacing: 8) {
@@ -131,7 +134,10 @@ struct DashboardView: View {
     }
 
     private var statusText: String {
-        guard state.connected else { return String(localized: "Base station not connected") }
+        guard state.connected else {
+            if state.unsupportedHeadset != nil { return String(localized: "Not supported yet") }
+            return String(localized: "Base station not connected")
+        }
         guard s.headsetConnected == true else {
             return s.headsetConnected == nil ? String(localized: "Connected") : String(localized: "Base connected · headset off")
         }
@@ -281,5 +287,44 @@ extension EQProfile {
     /// Built-in presets are translated; user profiles keep the name the user typed.
     var displayName: String {
         builtIn ? String(localized: String.LocalizationValue(name)) : name
+    }
+}
+
+/// An Arctis Nova other than the Nova Pro Wireless is plugged in: say so and let the
+/// owner ask for support (the issue is prefilled with the model name and USB id)
+private struct UnsupportedHeadsetNote: View {
+    let headset: OtherHeadsetWatcher.Headset
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: "info.circle.fill").foregroundStyle(Color.accentColor)
+                Text("NovaEQ found your \(headset.name), but it only supports the Arctis Nova Pro Wireless for now.")
+                    .font(.system(size: 11))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Link(destination: issueURL) {
+                Label("Ask for support on GitHub", systemImage: "arrow.up.right.square")
+            }
+            .buttonStyle(ChipButtonStyle())
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.accentColor.opacity(0.12)))
+        .padding(.vertical, 2)
+    }
+
+    private var issueURL: URL {
+        var c = URLComponents(string: "https://github.com/alessandroros/NovaEQ/issues/new")!
+        c.queryItems = [
+            .init(name: "title", value: "Support for \(headset.name) (\(headset.usbID))"),
+            .init(name: "body", value: """
+                Model: \(headset.name)
+                USB id: \(headset.usbID)
+
+                I can test a development build with this headset: yes / no
+                """),
+        ]
+        return c.url!
     }
 }
