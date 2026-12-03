@@ -191,6 +191,31 @@ struct PillPicker<T: Hashable>: View {
     }
 }
 
+/// Full-width soft button for footer actions: readable text on a subtle fill,
+/// in the same family as the pill pickers (plain blue links get lost on the dark panel)
+struct ChipButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        ChipBody(configuration: configuration)
+    }
+
+    private struct ChipBody: View {
+        let configuration: Configuration
+        @State private var hovering = false
+
+        var body: some View {
+            configuration.label
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(Color.primary)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: 26)
+                .background(RoundedRectangle(cornerRadius: 7)
+                    .fill(Color.primary.opacity(configuration.isPressed ? 0.16 : hovering ? 0.11 : 0.07)))
+                .contentShape(Rectangle())
+                .onHover { hovering = $0 }
+        }
+    }
+}
+
 /// Small borderless icon button used in headers and toolbars
 struct IconButton: View {
     let systemName: String

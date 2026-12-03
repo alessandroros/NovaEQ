@@ -71,21 +71,23 @@ struct SettingsView: View {
                 toggleRow("Open at login", isOn: state.launchAtLogin) { state.setLaunchAtLogin($0) }
                 InfoRow("Language") { LanguageMenu() }
                 InfoRow("Version") { Text(verbatim: appVersion) }
-                HStack {
+                HStack(spacing: 8) {
                     Link(destination: URL(string: "https://github.com/alessandroros/NovaEQ")!) {
                         Label("GitHub", systemImage: "arrow.up.right.square")
                     }
-                    Spacer()
-                    Button("Quit NovaEQ") { NSApp.terminate(nil) }
+                    Button { NSApp.terminate(nil) } label: {
+                        Label("Quit NovaEQ", systemImage: "power")
+                    }
                 }
-                .font(.system(size: 11))
-                .controlSize(.small)
-                .padding(.top, 4)
+                .buttonStyle(ChipButtonStyle())
+                .padding(.top, 8)
             }
             .padding(.vertical, 2)
             .padding(.bottom, 8)
         }
         .scrollIndicators(.never)
+        // `--scroll-end` opens the page scrolled to the bottom (design snapshots)
+        .defaultScrollAnchor(CommandLine.arguments.contains("--scroll-end") ? .bottom : .top)
     }
 
     private var appVersion: String {
