@@ -126,11 +126,16 @@
   summary { cursor: pointer; font-weight: 600; }
   details p { color: var(--muted); margin: 10px 0 0; }
 
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .steps li { counter-increment: step; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; color: var(--muted); font-size: 15.5px; }
+  .steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; margin-bottom: 10px; }
+  .steps b { color: var(--text); }
+
   footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
 
   @media (max-width: 860px) {
     .hero, .two { grid-template-columns: minmax(0, 1fr); }
-    .grid { grid-template-columns: 1fr; }
+    .grid, .steps { grid-template-columns: 1fr; }
     nav .links { display: none; }
   }
 </style>
@@ -141,6 +146,7 @@
     <a class="brand" href="./"><img src="images/icon-256.png" alt="">NovaEQ</a>
     <div class="links">
       <a href="#features">Features</a>
+      <a href="#help-test">Help test</a>
       <a href="#faq">FAQ</a>
       <a href="https://github.com/alessandroros/NovaEQ">GitHub</a>
     </div>
@@ -205,6 +211,23 @@ brew install --cask novaeq</pre>
         <p class="lead">Available in English, Italiano, Deutsch, Français and Español.</p>
       </div>
       <img src="images/settings.png" width="380" alt="NovaEQ settings for the Arctis Nova Pro Wireless: sidetone, mic volume, wireless mode, Bluetooth calls and base station display">
+    </div>
+  </section>
+
+  <section id="help-test">
+    <h2>Have another Arctis Nova? Help test it</h2>
+    <p class="lead">
+      NovaEQ supports the Nova Pro Wireless because that's the headset I have. The Nova Pro wired, Nova Pro Omni,
+      Nova Elite, Nova 7 / 7X / 7P, Nova 5 / 5X, Nova 4 and Nova 3 each speak a different USB protocol, so a model is
+      added only after someone has tried it on the real headset. About 15 minutes, no technical knowledge needed.
+    </p>
+    <ol class="steps" style="margin-top: 28px">
+      <li><b>Plug it in and open NovaEQ.</b> It recognizes the headset and shows <b>Ask for support on GitHub</b>, which opens a prefilled request.</li>
+      <li><b>Get a test build.</b> I prepare a development version for your model and send it to you in the issue.</li>
+      <li><b>Tell me what works.</b> Support is published only after you confirm it on your headset.</li>
+    </ol>
+    <div class="cta">
+      <a class="btn secondary" href="https://github.com/alessandroros/NovaEQ/issues/new?title=Support%20for%20Arctis%20Nova%20...">Request support for my headset</a>
     </div>
   </section>
 
