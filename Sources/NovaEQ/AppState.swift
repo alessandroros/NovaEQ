@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import NovaCore
 import ServiceManagement
@@ -23,6 +24,23 @@ final class AppState: ObservableObject {
     /// Headset battery over the last 12 hours (in memory only)
     @Published private(set) var batteryHistory: [BatteryPoint] = []
     @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
+
+    // ChatMix (software, see ChatMixEngine)
+    @Published private(set) var chatMixEnabled = UserDefaults.standard.bool(forKey: "chatMixEnabled")
+    /// Dial levels 0…100 reported by the base while the dial is in ChatMix mode
+    @Published private(set) var chatMixLevels = (game: 100, chat: 100)
+    /// Bundle IDs of the apps treated as chat
+    @Published private(set) var chatApps: [String] =
+        UserDefaults.standard.stringArray(forKey: "chatApps") ?? AppState.defaultChatApps
+    /// Why ChatMix could not start (e.g. audio permission denied), shown in Settings
+    @Published private(set) var chatMixError: String?
+    static let chatMixSupported: Bool = { if #available(macOS 14.2, *) { return true } else { return false } }()
+
+    static let defaultChatApps = [
+        "com.hnc.Discord", "us.zoom.xos", "com.microsoft.teams2", "com.tinyspeck.slackmacgap",
+        "com.apple.FaceTime", "net.whatsapp.WhatsApp", "ru.keepcoder.Telegram", "com.skype.skype",
+    ]
+    private var chatMixEngine: AnyObject?
 
     private let device = NovaDevice()
     private let store = ProfileStore()
@@ -54,6 +72,12 @@ final class AppState: ObservableObject {
             Task { @MainActor in self?.handle(report) }
         }
         device.start()
+
+        // give the dial back its normal volume role and restore app audio when NovaEQ quits
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil,
+                                               queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.shutDownChatMix() }
+        }
 
         // battery, ANC and headset state are not always notified: read them again every 30 s
         pollTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
@@ -137,6 +161,66 @@ final class AppState: ObservableObject {
 
     func refreshSettings() { device.requestAllSettings() }
 
+    // MARK: - ChatMix
+
+    func setChatMixEnabled(_ on: Bool) {
+        chatMixEnabled = on
+        if !demo { UserDefaults.standard.set(on, forKey: "chatMixEnabled") }
+        applyChatMix()
+    }
+
+    func addChatApp(_ bundleID: String) {
+        guard !chatApps.contains(bundleID) else { return }
+        chatApps.append(bundleID)
+        chatAppsChanged()
+    }
+
+    func removeChatApp(_ bundleID: String) {
+        chatApps.removeAll { $0 == bundleID }
+        chatAppsChanged()
+    }
+
+    private func chatAppsChanged() {
+        if !demo { UserDefaults.standard.set(chatApps, forKey: "chatApps") }
+        if #available(macOS 14.2, *) { (chatMixEngine as? ChatMixEngine)?.chatBundleIDs = chatApps }
+    }
+
+    /// Turns the dial's ChatMix mode and the audio engine on or off to match the setting
+    private func applyChatMix() {
+        guard !demo else { return }
+        guard #available(macOS 14.2, *) else { return }
+        let wanted = chatMixEnabled && connected
+        if connected {
+            device.set(.sonarIcon, wanted ? 1 : 0, persist: false)
+            device.set(.chatMixEnable, wanted ? 1 : 0, persist: false)
+        }
+        let engine = (chatMixEngine as? ChatMixEngine) ?? ChatMixEngine()
+        chatMixEngine = engine
+        engine.chatBundleIDs = chatApps
+        engine.setLevels(game: chatMixLevels.game, chat: chatMixLevels.chat)
+        guard wanted else {
+            engine.stop()
+            chatMixError = nil
+            return
+        }
+        do {
+            try engine.start()
+            chatMixError = nil
+        } catch ChatMixEngine.EngineError.noDevice {
+            chatMixError = String(localized: "The headset is not available as an audio device")
+        } catch {
+            NSLog("NovaEQ: ChatMix failed: \(error)")
+            chatMixError = String(localized: "ChatMix could not start. Check System Settings → Privacy & Security → Screen & System Audio Recording.")
+        }
+    }
+
+    private func shutDownChatMix() {
+        guard chatMixEnabled, connected else { return }
+        device.set(.chatMixEnable, 0, persist: false)
+        device.set(.sonarIcon, 0, persist: false)
+        if #available(macOS 14.2, *) { (chatMixEngine as? ChatMixEngine)?.stop() }
+    }
+
     func setLaunchAtLogin(_ on: Bool) {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
@@ -160,6 +244,7 @@ final class AppState: ObservableObject {
         } else {
             settings = NovaSettings()
         }
+        applyChatMix()
     }
 
     private func handle(_ report: [UInt8]) {
@@ -167,6 +252,12 @@ final class AppState: ObservableObject {
         settings.apply(report: report)
         if report[1] == NovaDevice.Command.readWireless.rawValue || report[1] == NovaDevice.Command.battery.rawValue {
             recordBattery()
+        }
+        if report[1] == NovaDevice.Command.chatMix.rawValue, report.count > 3 {
+            chatMixLevels = (game: Int(report[2]), chat: Int(report[3]))
+            if #available(macOS 14.2, *) {
+                (chatMixEngine as? ChatMixEngine)?.setLevels(game: chatMixLevels.game, chat: chatMixLevels.chat)
+            }
         }
         // Preset changed on the base knob, by another tool, or our own write echoed back.
         // The base does not always notify it, so the audio status read (polled, and on
@@ -235,6 +326,8 @@ final class AppState: ObservableObject {
         s.dimTimerMinutes = 5
         s.simpleHomeScreen = false
         settings = s
+        chatMixEnabled = true
+        chatMixLevels = (game: 100, chat: 64)
         userProfiles = [
             EQProfile(name: "Jazz", bands: [3, 2, 1, 0.5, 0, 0, 1, 2, 2.5, 2]),
             EQProfile(name: "Film", bands: [5, 4, 2, 0, -1, 0, 1.5, 2, 1, 0]),

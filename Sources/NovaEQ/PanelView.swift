@@ -77,6 +77,15 @@ struct DashboardView: View {
             }
             InfoRow("Spare battery") { BatteryBar(percent: state.connected ? s.spareBattery : nil) }
             InfoRow("Status") { Text(statusText).lineLimit(1) }
+            if state.chatMixEnabled {
+                InfoRow("ChatMix") {
+                    HStack(spacing: 8) {
+                        Label("\(state.chatMixLevels.game)%", systemImage: "gamecontroller")
+                        Label("\(state.chatMixLevels.chat)%", systemImage: "bubble.left.and.bubble.right")
+                    }
+                    .labelStyle(.titleAndIcon)
+                }
+            }
             HistoryChart(values: state.batteryHistory.map { Double($0.percent) })
                 .frame(height: 38)
                 .padding(.top, 2)

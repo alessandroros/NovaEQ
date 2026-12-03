@@ -33,6 +33,8 @@ struct SettingsView: View {
                 }
                 .disabled(!state.connected)
 
+                ChatMixSettings()
+
                 Group {
                     SectionHeader("Wireless")
                     InfoRow("Mode", help: "Speed: lowest latency (gaming). Range: more stable connection over a longer distance, ideal for music") {}

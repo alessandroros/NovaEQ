@@ -93,3 +93,15 @@
 "Status" = "Status";
 "Transp." = "Transp.";
 "Version" = "Version";
+
+/* ChatMix */
+"Add" = "Hinzufügen";
+"Chat apps" = "Chat-Apps";
+"ChatMix" = "ChatMix";
+"ChatMix could not start. Check System Settings → Privacy & Security → Screen & System Audio Recording." = "ChatMix konnte nicht starten. Prüfe Systemeinstellungen → Datenschutz & Sicherheit → Bildschirm- & Systemaudioaufnahme.";
+"ChatMix needs macOS 14.2 or later." = "ChatMix benötigt macOS 14.2 oder neuer.";
+"Every other app counts as game audio" = "Alle anderen Apps zählen als Spielaudio";
+"Open the app first, then add it here" = "Öffne die App zuerst und füge sie dann hier hinzu";
+"Press the volume dial on the base or the headset to switch it between volume and ChatMix, then turn it to balance game and chat apps" = "Drücke das Lautstärkerad an der Basis oder am Headset, um zwischen Lautstärke und ChatMix zu wechseln, und drehe es dann, um Spiel- und Chat-Apps auszugleichen";
+"Remove" = "Entfernen";
+"The headset is not available as an audio device" = "Das Headset ist nicht als Audiogerät verfügbar";

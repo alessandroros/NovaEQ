@@ -51,6 +51,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSAudioCaptureUsageDescription</key><string>ChatMix sets separate volumes for game and chat apps. NovaEQ only adjusts the audio going to your headset; nothing is recorded or stored.</string>
   <key>NSHumanReadableCopyright</key><string>GPL-3.0 · Not affiliated with SteelSeries</string>
 </dict>
 </plist>
