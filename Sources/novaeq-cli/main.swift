@@ -6,10 +6,11 @@ import NovaCore
 //   novaeq-cli dump                           raw bytes of the read responses
 //   novaeq-cli eq 0 0 2 0 0 0 0 0 0 0 [--save]
 //   novaeq-cli set <cmd hex> <value>          e.g. set 39 2  (medium sidetone), saves to flash
+//   novaeq-cli listen [seconds]               print every report the base sends (default 30 s)
 
 let args = Array(CommandLine.arguments.dropFirst())
 guard let command = args.first else {
-    print("usage: novaeq-cli status | dump | eq <10 dB values> [--save] | set <cmd hex> <value> [--nosave]")
+    print("usage: novaeq-cli status | dump | listen [seconds] | eq <10 dB values> [--save] | set <cmd hex> <value> [--nosave]")
     exit(2)
 }
 
@@ -18,7 +19,12 @@ var settings = NovaSettings()
 var pending: Set<UInt8> = [0x20, 0x80, 0xB0]
 
 dev.onReport = { r in
-    guard r.count > 2, r[0] == 0x06 else { return }
+    guard r.count > 2 else { return }
+    if command != "listen", r[0] != 0x06 { return }
+    if command == "listen" {
+        print(String(format: "%02X %02X:", r[0], r[1]), r.prefix(12).dropFirst(2).map { String(format: "%02X", $0) }.joined(separator: " "))
+        return
+    }
     if command == "dump" {
         print(String(format: "%02X:", r[1]), r.prefix(32).map { String(format: "%02X", $0) }.joined(separator: " "))
     } else {
@@ -34,6 +40,8 @@ dev.onReport = { r in
 dev.onConnectionChange = { connected in
     guard connected else { return }
     switch command {
+    case "listen":
+        print("listening… (Ctrl-C to stop)")
     case "status", "dump":
         dev.requestAllSettings()
     case "eq":
@@ -54,7 +62,9 @@ dev.onConnectionChange = { connected in
 }
 
 dev.start()
-DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+let timeout = command == "listen" ? (args.count > 1 ? Double(args[1]) ?? 30 : 30) : 3
+DispatchQueue.main.asyncAfter(deadline: .now() + timeout) {
+    if command == "listen" { exit(0) }
     print(dev.isConnected ? "timed out waiting for a response" : "base station not found")
     exit(1)
 }

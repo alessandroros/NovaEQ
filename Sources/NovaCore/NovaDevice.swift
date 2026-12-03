@@ -23,8 +23,14 @@ public final class NovaDevice {
         case eqPreset = 0x2E
         case customEQ = 0x33
         case micVolume = 0x37
+        /// Dial reports game/chat levels (0-100 each) while ChatMix mode is on
+        case chatMix = 0x45
+        /// 1 lets the volume dial switch to ChatMix mode (press the dial); Sonar sends this on Windows
+        case chatMixEnable = 0x49
         case sidetone = 0x39
         case readUX = 0x80
+        /// Shows the Sonar icon on the base display (sent together with ChatMix, as Sonar does)
+        case sonarIcon = 0x8D
         case dimTimer = 0x83
         case oledBrightness = 0x85
         case homeScreen = 0x89
