@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://alessandroros.github.io/NovaEQ/">Website</a> · <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build</a> · <a href="#italiano">Italiano</a>
+  <a href="https://alessandroros.github.io/NovaEQ/">Website</a> · <a href="#install">Install</a> · <a href="#updating">Update</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build</a> · <a href="#italiano">Italiano</a>
 </p>
 
 <p align="center">
@@ -61,7 +61,33 @@ Download `NovaEQ-x.y.z.zip` from the [latest release](https://github.com/alessan
 > [!IMPORTANT]
 > NovaEQ is open source but **not notarized by Apple** (that requires a paid developer account).
 > The first time you open it, macOS will refuse: open **System Settings → Privacy & Security** and click **Open Anyway**.
-> You only need to do this once.
+> You need to do this once for every new version.
+
+## Updating
+
+NovaEQ checks GitHub once a day and tells you when a new version is out: a blue ⬇ appears next to
+*NovaEQ* at the top of the panel, and **Settings → App** shows the new version with a button.
+Your EQ profiles, chat apps and settings are kept: they are stored outside the app.
+
+### With Homebrew
+
+```bash
+brew upgrade --cask novaeq
+```
+
+(The button in NovaEQ copies this command for you.) Homebrew quits NovaEQ before replacing it: open it again
+afterwards, and click **Open Anyway** as described below if macOS blocks the new version.
+
+### Manual
+
+1. Quit NovaEQ: **Settings → Quit NovaEQ**.
+2. Click **Download** in NovaEQ (or open the [latest release](https://github.com/alessandroros/NovaEQ/releases/latest)) and download `NovaEQ-x.y.z.zip`.
+3. Unzip it and drag `NovaEQ.app` onto the old one, choosing **Replace**. There is no need to delete the old one first.
+4. Open NovaEQ. macOS blocks the new version once: click **Done** (not *Move to Bin*), then
+   **System Settings → Privacy & Security → Open Anyway**.
+
+You don't need to grant ChatMix's audio permission again: every release is signed with the same certificate,
+so macOS recognizes the update as the same app.
 
 ## Usage
 
@@ -150,4 +176,10 @@ NovaEQ è una piccola app per la barra dei menu di macOS che porta sul Mac l'**e
 **Installazione:** `brew tap alessandroros/novaeq https://github.com/alessandroros/NovaEQ`, `brew trust alessandroros/novaeq` e poi `brew install --cask novaeq`, oppure scarica lo zip dalle [release](https://github.com/alessandroros/NovaEQ/releases/latest).
 Al primo avvio macOS la blocca perché non è notarizzata: vai in **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**.
 
-L'app è in italiano se il Mac è in italiano; altrimenti scegli la lingua dal 🌐 in fondo al pannello.
+**Aggiornamento:** quando esce una nuova versione, accanto a *NovaEQ* compare una freccina blu e in **Impostazioni → App** trovi il pulsante.
+- Con Homebrew: `brew upgrade --cask novaeq` (il pulsante copia il comando).
+- A mano: esci da NovaEQ (**Impostazioni → Esci da NovaEQ**), scarica lo zip, trascina la nuova `NovaEQ.app` sopra la vecchia scegliendo **Sostituisci**, poi riaprila. macOS la blocca una volta per ogni nuova versione: premi **Fine** (non *Sposta nel Cestino*) e poi **Impostazioni di Sistema → Privacy e sicurezza → Apri comunque**.
+
+Profili, app di chat e impostazioni restano; il permesso audio del ChatMix non viene richiesto di nuovo.
+
+L'app è in italiano se il Mac è in italiano; altrimenti scegli la lingua in **Impostazioni → App → Lingua**.
