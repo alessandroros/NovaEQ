@@ -57,8 +57,19 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# Ad-hoc signature (no Apple Developer ID)
-codesign --force --sign - "$APP"
+# Signature. Releases are signed with a self-signed "NovaEQ Code Signing" certificate kept in the
+# maintainer's keychain: its identity is stable across builds, so macOS keeps the permissions
+# (audio capture for ChatMix) after an update. Without it (e.g. building from source) the app is
+# signed ad-hoc and works the same, but macOS asks for the permission again after each rebuild.
+# Override with NOVAEQ_SIGN_IDENTITY="…" (e.g. a Developer ID Application certificate).
+IDENTITY="${NOVAEQ_SIGN_IDENTITY:-NovaEQ Code Signing}"
+if security find-identity -p codesigning | grep -q "\"$IDENTITY\""; then
+  codesign --force --sign "$IDENTITY" "$APP"
+  echo "Signed with \"$IDENTITY\""
+else
+  codesign --force --sign - "$APP"
+  echo "Signed ad-hoc (no \"$IDENTITY\" certificate in the keychain)"
+fi
 echo "Built $APP ($VERSION)"
 
 if [[ "${1:-}" == "--install" ]]; then

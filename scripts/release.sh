@@ -22,6 +22,8 @@ sed -e "s/@VERSION@/${VERSION}/g" -e "s/@SHA256@/${SHA}/g" packaging/novaeq.rb.i
 echo "Cask written to Casks/novaeq.rb"
 
 if [[ "${1:-}" == "--publish" ]]; then
+  # published builds must carry the stable signature, or users lose their permissions on update
+  codesign -dv build/NovaEQ.app 2>&1 | grep -q "Signature=adhoc" && { echo "refusing to publish an ad-hoc signed build" >&2; exit 1; }
   [[ -z "$(git status --porcelain -- Sources Resources VERSION CHANGELOG.md)" ]] || { echo "commit your changes first" >&2; exit 1; }
   git tag -a "v${VERSION}" -m "NovaEQ ${VERSION}"
   git push origin "v${VERSION}"
