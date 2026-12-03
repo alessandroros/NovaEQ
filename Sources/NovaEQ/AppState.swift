@@ -168,12 +168,21 @@ final class AppState: ObservableObject {
         if report[1] == NovaDevice.Command.readWireless.rawValue || report[1] == NovaDevice.Command.battery.rawValue {
             recordBattery()
         }
-        // preset changed from the base knob (or our own write echoed back)
+        // Preset changed on the base knob, by another tool, or our own write echoed back.
+        // The base does not always notify it, so the audio status read (polled, and on
+        // every panel open) is the reliable source.
         if report[1] == NovaDevice.Command.eqPreset.rawValue, report.count > 2 {
-            basePreset = Int(report[2]) == NovaSettings.customPreset ? nil : Int(report[2])
+            syncBasePreset(Int(report[2]))
+        } else if report[1] == NovaDevice.Command.readAudio.rawValue, let preset = settings.eqPreset {
+            syncBasePreset(preset)
         }
         // headset powered on/off or reconnected: read everything again
         if report[1] == NovaDevice.Command.connectionChanged.rawValue { device.requestAllSettings() }
+    }
+
+    private func syncBasePreset(_ preset: Int) {
+        let value = preset == NovaSettings.customPreset ? nil : preset
+        if value != basePreset { basePreset = value } // only stored, never written back to the base
     }
 
     /// While dragging the sliders, sends the EQ with a short debounce, without writing to flash
