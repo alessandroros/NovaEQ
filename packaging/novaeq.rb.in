@@ -11,13 +11,16 @@ cask "novaeq" do
 
   app "NovaEQ.app"
 
+  # quit the running app before upgrading or uninstalling it
+  uninstall quit: "io.github.alessandroros.novaeq"
+
   zap trash: [
     "~/Library/Application Support/NovaEQ",
     "~/Library/Preferences/io.github.alessandroros.novaeq.plist",
   ]
 
   caveats <<~EOS
-    NovaEQ is not notarized by Apple. The first time you open it, macOS will block it:
-    go to System Settings → Privacy & Security and click "Open Anyway".
+    NovaEQ is not notarized by Apple. The first time you open each new version, macOS
+    blocks it: go to System Settings → Privacy & Security and click "Open Anyway".
   EOS
 end
