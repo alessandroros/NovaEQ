@@ -1,3 +1,8 @@
+## NovaEQ 1.3.0
+
+- **Update check**: NovaEQ tells you when a new version is out, with a download button (or the `brew upgrade` command if you installed with Homebrew). It asks the GitHub API once a day and sends nothing else; you can turn it off in Settings → App.
+- **Stable signature**: the app is now signed with a fixed certificate, so macOS keeps the ChatMix audio permission after updates. You'll be asked one last time when you install this version.
+
 ## NovaEQ 1.2.0
 
 ChatMix, like SteelSeries Sonar does on Windows.
