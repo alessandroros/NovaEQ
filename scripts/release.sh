@@ -22,9 +22,14 @@ sed -e "s/@VERSION@/${VERSION}/g" -e "s/@SHA256@/${SHA}/g" packaging/novaeq.rb.i
 echo "Cask written to Casks/novaeq.rb"
 
 if [[ "${1:-}" == "--publish" ]]; then
+  [[ -z "$(git status --porcelain -- Sources Resources VERSION CHANGELOG.md)" ]] || { echo "commit your changes first" >&2; exit 1; }
   git tag -a "v${VERSION}" -m "NovaEQ ${VERSION}"
   git push origin "v${VERSION}"
-  gh release create "v${VERSION}" "$ZIP" --repo "$REPO" --title "NovaEQ ${VERSION}" --notes-file CHANGELOG.md
+  # release notes: only this version's section of the changelog
+  NOTES=$(mktemp)
+  awk -v v="## NovaEQ ${VERSION}" '$0 == v { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > "$NOTES"
+  [[ -s "$NOTES" ]] || { echo "CHANGELOG.md has no '## NovaEQ ${VERSION}' section" >&2; exit 1; }
+  gh release create "v${VERSION}" "$ZIP" --repo "$REPO" --title "NovaEQ ${VERSION}" --notes-file "$NOTES"
 
   # the cask must point at the zip that was just uploaded
   git add Casks/novaeq.rb
