@@ -1,3 +1,12 @@
+## NovaEQ 1.2.0
+
+ChatMix, like SteelSeries Sonar does on Windows.
+
+- **ChatMix**: press the volume dial on the base or the headset to switch it to ChatMix, then turn it to balance game and chat apps. Choose your chat apps in Settings (Discord, Zoom, Teams, Slack, FaceTime, WhatsApp, Telegram… or any other); everything else counts as game audio. Uses macOS audio taps, no driver to install. Needs macOS 14.2 or later; macOS asks once for permission to capture other apps' audio.
+- ChatMix levels in the Overview
+- The GitHub and Quit buttons in Settings are easier to read
+- `novaeq-cli listen` prints every report the base sends
+
 ## NovaEQ 1.1.0
 
 A new look, inspired by menu bar monitoring apps, and more of the base station's features.
