@@ -35,7 +35,8 @@
 - **Status**: headset battery, spare battery in the base, mic mute — in the menu bar and in the panel.
 - Stays in sync when you change things from the base station knob.
 - Localized in English, Italiano, Deutsch, Français, Español.
-- No drivers, no background services, no network access. Just USB HID (and Core Audio for ChatMix).
+- Tells you when a new version is out (Settings → App; Homebrew installs get the `brew upgrade` command).
+- No drivers, no background services, no tracking. Just USB HID (and Core Audio for ChatMix). The only network request is a once-a-day anonymous check of the latest release on the GitHub API, which you can turn off in Settings.
 
 Supported devices: Arctis Nova Pro Wireless (`1038:12E0`), Nova Pro Wireless X (`1038:12E5`, `1038:225D`). Requires macOS 14 Sonoma or later, Apple Silicon or Intel.
 
