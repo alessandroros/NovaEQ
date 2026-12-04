@@ -9,6 +9,13 @@ public struct NovaSettings: Equatable, CustomStringConvertible {
     /// Base station EQ presets that are not game-specific (index = firmware value; 4 = custom)
     public static let basePresetNames = ["Flat", "Bass Boost", "Focus", "Smiley"]
     public static let customPreset = 4
+    /// Game presets stored in the base (index = firmware value, 5…18). Proper names: never translated.
+    /// Same list as Linux-Arctis-Manager; checked on a Nova Pro Wireless (firmware 1.30): 19 is refused.
+    public static let gamePresetNames: [Int: String] = [
+        5: "Apex Legends", 6: "Baldur's Gate 3", 7: "Call of Duty: MWII", 8: "Call of Duty: Warzone 2",
+        9: "Destiny 2", 10: "Diablo IV", 11: "Fortnite", 12: "FPS Footsteps", 13: "GTA V",
+        14: "Minecraft", 15: "Overwatch 2", 16: "PUBG", 17: "Rainbow Six Siege", 18: "Rocket League",
+    ]
 
     // Audio / microphone
     public var sidetone: Int?            // 0-3

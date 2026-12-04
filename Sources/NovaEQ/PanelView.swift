@@ -168,6 +168,11 @@ struct DashboardView: View {
                 ForEach(NovaSettings.basePresetNames.indices, id: \.self) { i in
                     Button(basePresetName(i)) { state.selectBasePreset(i) }
                 }
+                Menu("Game presets") {
+                    ForEach(NovaSettings.gamePresetNames.keys.sorted(), id: \.self) { i in
+                        Button(basePresetName(i)) { state.selectBasePreset(i) }
+                    }
+                }
             } label: {
                 Image(systemName: "dial.medium").font(.system(size: 12, weight: .medium))
             }
@@ -208,9 +213,10 @@ struct DashboardView: View {
     }
 
     private func basePresetName(_ index: Int) -> String {
-        NovaSettings.basePresetNames.indices.contains(index)
-            ? String(localized: String.LocalizationValue(NovaSettings.basePresetNames[index]))
-            : "#\(index)"
+        if NovaSettings.basePresetNames.indices.contains(index) {
+            return String(localized: String.LocalizationValue(NovaSettings.basePresetNames[index]))
+        }
+        return NovaSettings.gamePresetNames[index] ?? "#\(index)"
     }
 
     // MARK: Profiles
