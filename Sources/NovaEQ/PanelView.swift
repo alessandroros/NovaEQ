@@ -86,11 +86,14 @@ struct DashboardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             SectionHeader("Headset")
-            InfoRow("Battery") {
-                BatteryBar(percent: headsetOn ? s.headsetBattery : nil, charging: s.headsetStatus == .charging)
+            if state.hasWireless {
+                InfoRow("Battery") {
+                    BatteryBar(percent: headsetOn ? s.headsetBattery : nil, charging: s.headsetStatus == .charging)
+                }
+                InfoRow("Spare battery") { BatteryBar(percent: state.connected ? s.spareBattery : nil) }
             }
-            InfoRow("Spare battery") { BatteryBar(percent: state.connected ? s.spareBattery : nil) }
             InfoRow("Status") { Text(statusText).lineLimit(1) }
+            if state.model?.isExperimental == true { ExperimentalNote() }
             if !state.connected, let other = state.unsupportedHeadset {
                 UnsupportedHeadsetNote(headset: other)
             }
@@ -103,23 +106,25 @@ struct DashboardView: View {
                     .labelStyle(.titleAndIcon)
                 }
             }
-            HistoryChart(values: state.batteryHistory.map { Double($0.percent) })
-                .frame(height: 38)
-                .padding(.top, 2)
+            if state.hasWireless {
+                HistoryChart(values: state.batteryHistory.map { Double($0.percent) })
+                    .frame(height: 38)
+                    .padding(.top, 2)
 
-            SectionHeader("Noise control")
-            PillPicker(options: [
-                .init(value: NovaSettings.NoiseMode.off, title: "Off", icon: "speaker.wave.2"),
-                .init(value: .transparency, title: "Transparency", icon: "ear"),
-                .init(value: .anc, title: "ANC", icon: "waveform.slash"),
-            ], selection: s.noiseMode, onSelect: state.setNoiseMode)
-            .disabled(!state.connected)
-            .opacity(state.connected ? 1 : 0.5)
-            if state.connected && !headsetOn {
-                Text("Headset off: your choice is applied when you turn it on")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
+                SectionHeader("Noise control")
+                PillPicker(options: [
+                    .init(value: NovaSettings.NoiseMode.off, title: "Off", icon: "speaker.wave.2"),
+                    .init(value: .transparency, title: "Transparency", icon: "ear"),
+                    .init(value: .anc, title: "ANC", icon: "waveform.slash"),
+                ], selection: s.noiseMode, onSelect: state.setNoiseMode)
+                .disabled(!state.connected)
+                .opacity(state.connected ? 1 : 0.5)
+                if state.connected && !headsetOn {
+                    Text("Headset off: your choice is applied when you turn it on")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                }
             }
 
             SectionHeader("Equalizer")
@@ -233,7 +238,8 @@ struct DashboardView: View {
                 }
             }
         }
-        .frame(height: min(CGFloat(state.allProfiles.count) * 25, 150))
+        // the wired base has no battery or noise sections: the list gets their room
+        .frame(height: min(CGFloat(state.allProfiles.count) * 25, state.hasWireless ? 150 : 330))
         .alert("Rename profile", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $renameText)
             Button("Cancel", role: .cancel) { renaming = nil }
@@ -293,6 +299,20 @@ extension EQProfile {
     /// Built-in presets are translated; user profiles keep the name the user typed.
     var displayName: String {
         builtIn ? String(localized: String.LocalizationValue(name)) : name
+    }
+}
+
+/// The wired Nova Pro is supported from Linux-Arctis-Manager's documentation, not tested here yet
+private struct ExperimentalNote: View {
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "flask").foregroundStyle(.orange)
+            Text("Experimental support for this model.")
+                .font(.system(size: 11))
+            Link("Report a problem", destination: URL(string: "https://github.com/alessandroros/NovaEQ/issues/new?title=Arctis%20Nova%20Pro%20(wired)%3A%20")!)
+                .font(.system(size: 11))
+        }
+        .padding(.vertical, 2)
     }
 }
 

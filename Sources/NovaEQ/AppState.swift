@@ -16,6 +16,10 @@ final class AppState: ObservableObject {
         didSet { if bands != oldValue { scheduleApply() } }
     }
     @Published private(set) var connected = false
+    /// The connected base, nil while none is
+    @Published private(set) var model: NovaDevice.Model?
+    /// Wireless-only controls (battery, ANC, Bluetooth…) apply; true while nothing is connected
+    var hasWireless: Bool { model?.isWireless ?? true }
     @Published private(set) var settings = NovaSettings()
     /// Noise mode picked while the headset was off: the headset ignores the base's value
     /// when it powers on, so it is sent again as soon as the headset connects
@@ -65,6 +69,7 @@ final class AppState: ObservableObject {
         self.demo = demo
         if demo {
             loadDemo()
+            if CommandLine.arguments.contains("--demo-wired") { model = .proWired } // screenshots of the wired base
             if CommandLine.arguments.contains("--demo-unsupported") {
                 // screenshots of the "not supported yet" state
                 connected = false
@@ -267,6 +272,7 @@ final class AppState: ObservableObject {
 
     private func handleConnection(_ isConnected: Bool) {
         connected = isConnected
+        model = isConnected ? device.model : nil
         if isConnected {
             if let basePreset {
                 device.set(.eqPreset, UInt8(clamping: basePreset), persist: false)

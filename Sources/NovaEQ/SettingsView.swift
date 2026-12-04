@@ -18,13 +18,17 @@ struct SettingsView: View {
                         .init(value: 2, title: "Medium"), .init(value: 3, title: "High"),
                     ], selection: s.sidetone) { v in state.set(.sidetone, v) { $0.sidetone = v } }
                     levelRow("Mic volume", value: s.micVolume) { v in state.set(.micVolume, v) { $0.micVolume = v } }
-                    levelRow("Mic mute LED", value: s.micLEDBrightness) { v in
-                        state.set(.micLEDBrightness, v) { $0.micLEDBrightness = v }
+                    if state.hasWireless {
+                        levelRow("Mic mute LED", value: s.micLEDBrightness) { v in
+                            state.set(.micLEDBrightness, v) { $0.micLEDBrightness = v }
+                        }
                     }
 
                     SectionHeader("Audio")
-                    levelRow("Transparency level", value: s.transparencyLevel) { v in
-                        state.set(.transparencyLevel, v) { $0.transparencyLevel = v }
+                    if state.hasWireless {
+                        levelRow("Transparency level", value: s.transparencyLevel) { v in
+                            state.set(.transparencyLevel, v) { $0.transparencyLevel = v }
+                        }
                     }
                     toggleRow("High gain", help: "More maximum volume; may add hiss and distortion", isOn: s.highGain) { on in
                         state.set(.highGain, on ? 2 : 1) { $0.highGain = on }
@@ -36,25 +40,9 @@ struct SettingsView: View {
 
                 ChatMixSettings()
 
-                Group {
-                    SectionHeader("Wireless")
-                    InfoRow("Mode", help: "Speed: lowest latency (gaming). Range: more stable connection over a longer distance, ideal for music") {}
-                    PillPicker(options: [.init(value: false, title: "Speed"), .init(value: true, title: "Range")],
-                               selection: s.rangeMode) { range in
-                        state.set(.wirelessMode, range ? 1 : 0) { $0.rangeMode = range }
-                    }
-                    timerRow("Auto power off", value: s.autoOffMinutes) { m in
-                        state.set(.autoOff, Int(NovaSettings.timerEnum(forMinutes: m))) { $0.autoOffMinutes = m }
-                    }
-                    InfoRow("Bluetooth") { Text(bluetoothLabel) }
-                    toggleRow("Bluetooth at power on", help: "Turns on the headset Bluetooth when you power it on",
-                              isOn: s.bluetoothOnStartup) { on in
-                        state.set(.bluetoothOnStartup, on ? 1 : 0) { $0.bluetoothOnStartup = on }
-                    }
-                    InfoRow("Bluetooth calls", help: "How the headset handles audio during Bluetooth calls") {}
-                    PillPicker(options: [.init(value: 0, title: "Off"), .init(value: 1, title: "On"), .init(value: 2, title: "Auto")],
-                               selection: s.bluetoothCall) { v in state.set(.bluetoothCall, v) { $0.bluetoothCall = v } }
+                if state.hasWireless { wirelessSection }
 
+                Group {
                     SectionHeader("Base station display")
                     levelRow("Brightness", value: s.oledBrightness) { v in
                         state.set(.oledBrightness, v) { $0.oledBrightness = v }
@@ -62,10 +50,12 @@ struct SettingsView: View {
                     timerRow("Dim after", value: s.dimTimerMinutes) { m in
                         state.set(.dimTimer, Int(NovaSettings.timerEnum(forMinutes: m))) { $0.dimTimerMinutes = m }
                     }
-                    InfoRow("Home screen") {}
-                    PillPicker(options: [.init(value: false, title: "Detailed"), .init(value: true, title: "Simple")],
-                               selection: s.simpleHomeScreen) { simple in
-                        state.set(.homeScreen, simple ? 1 : 0) { $0.simpleHomeScreen = simple }
+                    if state.hasWireless {
+                        InfoRow("Home screen") {}
+                        PillPicker(options: [.init(value: false, title: "Detailed"), .init(value: true, title: "Simple")],
+                                   selection: s.simpleHomeScreen) { simple in
+                            state.set(.homeScreen, simple ? 1 : 0) { $0.simpleHomeScreen = simple }
+                        }
                     }
                 }
                 .disabled(!state.connected)
@@ -94,6 +84,30 @@ struct SettingsView: View {
         .scrollIndicators(.never)
         // `--scroll-end` opens the page scrolled to the bottom (design snapshots)
         .defaultScrollAnchor(CommandLine.arguments.contains("--scroll-end") ? .bottom : .top)
+    }
+
+    /// Headset radio, power and Bluetooth: only the wireless base has them
+    private var wirelessSection: some View {
+        Group {
+            SectionHeader("Wireless")
+                InfoRow("Mode", help: "Speed: lowest latency (gaming). Range: more stable connection over a longer distance, ideal for music") {}
+                PillPicker(options: [.init(value: false, title: "Speed"), .init(value: true, title: "Range")],
+                           selection: s.rangeMode) { range in
+                    state.set(.wirelessMode, range ? 1 : 0) { $0.rangeMode = range }
+                }
+                timerRow("Auto power off", value: s.autoOffMinutes) { m in
+                    state.set(.autoOff, Int(NovaSettings.timerEnum(forMinutes: m))) { $0.autoOffMinutes = m }
+                }
+                InfoRow("Bluetooth") { Text(bluetoothLabel) }
+                toggleRow("Bluetooth at power on", help: "Turns on the headset Bluetooth when you power it on",
+                          isOn: s.bluetoothOnStartup) { on in
+                    state.set(.bluetoothOnStartup, on ? 1 : 0) { $0.bluetoothOnStartup = on }
+                }
+                InfoRow("Bluetooth calls", help: "How the headset handles audio during Bluetooth calls") {}
+                PillPicker(options: [.init(value: 0, title: "Off"), .init(value: 1, title: "On"), .init(value: 2, title: "Auto")],
+                           selection: s.bluetoothCall) { v in state.set(.bluetoothCall, v) { $0.bluetoothCall = v } }
+        }
+        .disabled(!state.connected)
     }
 
     private var appVersion: String {

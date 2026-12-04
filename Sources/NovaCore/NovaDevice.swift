@@ -11,7 +11,7 @@ import IOKit.hid
 /// report ID 0x07 instead of 0x06 (e.g. `07 45 <game> <chat>` while the dial is in ChatMix mode).
 public final class NovaDevice {
     public static let vendorID = 0x1038
-    public static let productIDs = [0x12E0, 0x12E5, 0x225D] // Nova Pro Wireless, X, X white
+    public static let productIDs = Model.wirelessIDs + Model.wiredIDs
     public static let bandCount = 10
     public static let bandRange: ClosedRange<Double> = -10...10
     public static let bandStep = 0.5
@@ -46,6 +46,46 @@ public final class NovaDevice {
         case autoOff = 0xC1
         case wirelessMode = 0xC3
     }
+
+    /// The supported base stations. The wired Nova Pro (GameDAC Gen 2) shares the wireless base's
+    /// protocol minus everything wireless; its command list comes from Linux-Arctis-Manager and
+    /// has not been tested by NovaEQ on real hardware yet.
+    public enum Model: Sendable, Equatable {
+        case proWireless, proWired
+
+        static let wirelessIDs = [0x12E0, 0x12E5, 0x225D] // Nova Pro Wireless, X, X white
+        static let wiredIDs = [0x12CB, 0x12FA, 0x12CD]   // Nova Pro, Nova Pro v2, Nova Pro Xbox
+
+        public init?(productID: Int) {
+            if Self.wirelessIDs.contains(productID) { self = .proWireless }
+            else if Self.wiredIDs.contains(productID) { self = .proWired }
+            else { return nil }
+        }
+
+        public var name: String { self == .proWireless ? "Arctis Nova Pro Wireless" : "Arctis Nova Pro" }
+        /// Battery, ANC/transparency, Bluetooth, wireless mode, auto power off, mic LED, home screen
+        public var isWireless: Bool { self == .proWireless }
+        /// Supported from another project's documentation, not tested on real hardware yet
+        public var isExperimental: Bool { self == .proWired }
+
+        /// Commands this model is known to accept. Anything else is never sent to it.
+        public func supports(_ command: Command) -> Bool {
+            switch self {
+            case .proWireless: return true
+            case .proWired:
+                switch command {
+                case .saveToFlash, .readAudio, .highGain, .eqPreset, .customEQ, .micVolume, .sidetone,
+                     .chatMixEnable, .readUX, .sonarIcon, .dimTimer, .oledBrightness:
+                    return true
+                default:
+                    return false
+                }
+            }
+        }
+    }
+
+    /// Which base is connected (nil while none is)
+    public private(set) var model: Model?
 
     public var onConnectionChange: ((Bool) -> Void)?
     /// Every input report received from the base (full bytes, report ID included)
@@ -136,7 +176,8 @@ public final class NovaDevice {
 
     @discardableResult
     public func send(_ command: Command, _ payload: [UInt8] = []) -> Bool {
-        sendRaw([command.rawValue] + payload)
+        guard model?.supports(command) == true else { return false }
+        return sendRaw([command.rawValue] + payload)
     }
 
     @discardableResult
@@ -154,6 +195,7 @@ public final class NovaDevice {
     private func attach(_ dev: IOHIDDevice) {
         guard device == nil else { return }
         device = dev
+        model = Model(productID: IOHIDDeviceGetProperty(dev, kIOHIDProductIDKey as CFString) as? Int ?? 0)
         let ctx = Unmanaged.passUnretained(self).toOpaque()
         IOHIDDeviceRegisterInputReportCallback(dev, reportBuffer, 128, { ctx, _, _, _, _, report, length in
             guard let ctx else { return }
@@ -167,6 +209,7 @@ public final class NovaDevice {
     private func detach(_ dev: IOHIDDevice) {
         guard let device, CFEqual(device, dev) else { return }
         self.device = nil
+        model = nil
         isConnected = false
         onConnectionChange?(false)
     }
