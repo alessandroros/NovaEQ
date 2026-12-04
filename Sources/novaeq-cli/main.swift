@@ -10,7 +10,7 @@ import NovaCore
 
 let args = Array(CommandLine.arguments.dropFirst())
 guard let command = args.first else {
-    print("usage: novaeq-cli status | dump | listen [seconds] | eq <10 dB values> [--save] | set <cmd hex> <value> [--nosave]")
+    print("usage: novaeq-cli status | dump | listen [seconds] | eq <10 dB values> [--save] | set <cmd hex> <value> [--nosave] | raw <hex bytes…>")
     exit(2)
 }
 
@@ -55,6 +55,13 @@ dev.onConnectionChange = { connected in
               let v = UInt8(args[2]) else { print("usage: set <cmd hex> <value> [--nosave]"); exit(2) }
         let ok = dev.set(cmd, v, persist: !args.contains("--nosave"))
         print(ok ? "ok: \(cmd) = \(v)" : "send failed")
+        exit(ok ? 0 : 1)
+    case "raw":
+        // experiments: sends `06 <bytes…>` as is, never saves to flash
+        let bytes = args.dropFirst().compactMap { UInt8($0, radix: 16) }
+        guard !bytes.isEmpty, bytes.count == args.count - 1 else { print("usage: raw <hex bytes…>"); exit(2) }
+        let ok = dev.sendRaw(bytes)
+        print(ok ? "sent: 06 " + bytes.map { String(format: "%02X", $0) }.joined(separator: " ") : "send failed")
         exit(ok ? 0 : 1)
     default:
         print("unknown command"); exit(2)
