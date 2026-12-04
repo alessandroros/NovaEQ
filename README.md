@@ -40,7 +40,9 @@
 
 Supported devices: Arctis Nova Pro Wireless (`1038:12E0`), Nova Pro Wireless X (`1038:12E5`, `1038:225D`). Requires macOS 14 Sonoma or later, Apple Silicon or Intel.
 
-Other Arctis Nova models (Nova Pro wired, Nova Pro Omni, Elite, 7, 5, 4, 3) use different protocols and are not supported yet: NovaEQ recognizes them and offers to open a prefilled GitHub issue. See [Help test other headsets](#help-test-other-headsets).
+**Experimental:** the wired Arctis Nova Pro with its GameDAC Gen 2 (`1038:12CB`, `1038:12FA`, Xbox `1038:12CD`). It shares the wireless base's protocol, so NovaEQ supports its EQ, presets, ChatMix, sidetone, mic, gain and display, sending only the commands [Linux-Arctis-Manager](https://github.com/elegos/Linux-Arctis-Manager) uses for it. It hasn't been tested on a real one yet: if you own it, please [report](https://github.com/alessandroros/NovaEQ/issues/new) how it goes.
+
+Other Arctis Nova models (Nova Pro Omni, Elite, 7, 5, 4, 3) use different protocols and are not supported yet: NovaEQ recognizes them and offers to open a prefilled GitHub issue. See [Help test other headsets](#help-test-other-headsets).
 
 ## Install
 
@@ -123,7 +125,7 @@ novaeq-cli set BD 2 --nosave         # raw command: noise mode = ANC
 ## Help test other headsets
 
 **Wanted: owners of other Arctis Nova headsets.** NovaEQ only supports the Nova Pro Wireless because
-that is the only one I have. The other models (Nova Pro wired, Nova Pro Omni, Nova Elite, Nova 7 / 7X / 7P,
+that is the only one I have. The other models (Nova Pro Omni, Nova Elite, Nova 7 / 7X / 7P,
 Nova 5 / 5X, Nova 4, Nova 3) each use a different USB protocol, and sending them the wrong commands could
 change the wrong setting, so a model is added only after someone has tested it on the real headset.
 

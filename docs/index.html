@@ -51,8 +51,8 @@
         { "@type": "Question", "name": "Does ChatMix work on Mac?",
           "acceptedAnswer": { "@type": "Answer", "text": "Yes, on macOS 14.2 or later. Press the volume dial to switch it to ChatMix, then turn it: NovaEQ balances the apps you mark as chat (Discord, Zoom, Teams, FaceTime) against everything else, like SteelSeries Sonar does on Windows. No virtual audio driver is installed." } },
         { "@type": "Question", "name": "Which headsets are supported?",
-          "acceptedAnswer": { "@type": "Answer", "text": "SteelSeries Arctis Nova Pro Wireless and Arctis Nova Pro Wireless X, connected to the Mac through the base station's USB port. macOS 14 Sonoma or later, Apple Silicon or Intel." } },
-        { "@type": "Question", "name": "Does it work with the Arctis Nova 7, Nova 5 or Nova Pro wired?",
+          "acceptedAnswer": { "@type": "Answer", "text": "SteelSeries Arctis Nova Pro Wireless and Arctis Nova Pro Wireless X, connected to the Mac through the base station's USB port. The wired Arctis Nova Pro (GameDAC Gen 2) is supported experimentally: it shares the same protocol, but hasn't been tested on a real one yet. macOS 14 Sonoma or later, Apple Silicon or Intel." } },
+        { "@type": "Question", "name": "Does it work with the Arctis Nova 7 or Nova 5?",
           "acceptedAnswer": { "@type": "Answer", "text": "Not yet. Every Arctis Nova family uses a different USB protocol, so each one has to be added and tested on the real headset. If you plug one in, NovaEQ recognizes it and offers to open a prefilled GitHub issue: owners who can test a development build are how new models get added." } }
       ]
     }
@@ -172,7 +172,7 @@ brew tap alessandroros/novaeq https://github.com/alessandroros/NovaEQ
 brew trust alessandroros/novaeq
 brew install --cask novaeq</pre>
       </div>
-      <p class="note">macOS 14 Sonoma or later · Apple Silicon and Intel · Arctis Nova Pro Wireless and Wireless X</p>
+      <p class="note">macOS 14 Sonoma or later · Apple Silicon and Intel · Arctis Nova Pro Wireless and Wireless X · wired Nova Pro (experimental)</p>
     </div>
     <div class="shot">
       <img src="images/overview.png" width="380" alt="NovaEQ menu bar panel on macOS: headset battery, ANC, 10-band equalizer and EQ profiles for the Arctis Nova Pro Wireless">
@@ -217,7 +217,7 @@ brew install --cask novaeq</pre>
   <section id="help-test">
     <h2>Have another Arctis Nova? Help test it</h2>
     <p class="lead">
-      NovaEQ supports the Nova Pro Wireless because that's the headset I have. The Nova Pro wired, Nova Pro Omni,
+      NovaEQ supports the Nova Pro Wireless because that's the headset I have, and the wired Nova Pro experimentally. The Nova Pro Omni,
       Nova Elite, Nova 7 / 7X / 7P, Nova 5 / 5X, Nova 4 and Nova 3 each speak a different USB protocol, so a model is
       added only after someone has tried it on the real headset. About 15 minutes, no technical knowledge needed.
     </p>
@@ -251,10 +251,10 @@ brew install --cask novaeq</pre>
     </details>
     <details>
       <summary>Which headsets are supported?</summary>
-      <p>SteelSeries Arctis Nova Pro Wireless and Arctis Nova Pro Wireless X, connected to the Mac through the base station's USB port. macOS 14 Sonoma or later, Apple Silicon or Intel.</p>
+      <p>SteelSeries Arctis Nova Pro Wireless and Arctis Nova Pro Wireless X, connected to the Mac through the base station's USB port. The wired Arctis Nova Pro (GameDAC Gen 2) is supported experimentally: it shares the same protocol, but hasn't been tested on a real one yet. macOS 14 Sonoma or later, Apple Silicon or Intel.</p>
     </details>
     <details>
-      <summary>Does it work with the Arctis Nova 7, Nova 5 or Nova Pro wired?</summary>
+      <summary>Does it work with the Arctis Nova 7 or Nova 5?</summary>
       <p>Not yet. Every Arctis Nova family uses a different USB protocol, so each one has to be added and tested on the real headset. If you plug one in, NovaEQ recognizes it and offers to open a prefilled GitHub issue: owners who can test a development build are how new models get added.</p>
     </details>
     <details>
